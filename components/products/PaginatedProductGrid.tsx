@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import ProductCard from "@/components/product/ProductCard";
 
 // ─────────────────────────────────────────────
@@ -45,6 +45,7 @@ function PaginationBar({
   //    in the URL without needing to pass it explicitly.
 }) {
   const searchParams = useSearchParams();
+  const pathname = usePathname();
 
   const start = total === 0 ? 0 : (page - 1) * limit + 1;
   const end   = Math.min(page * limit, total);
@@ -62,10 +63,13 @@ function PaginationBar({
   const pageUrl = useCallback(
     (p: number) => {
       const qs = new URLSearchParams(searchParams.toString());
-      qs.set("page", String(p));
-      return `?${qs.toString()}`;
+      // Page 1 is the clean URL — `?page=1` would be a duplicate of it.
+      if (p <= 1) qs.delete("page");
+      else qs.set("page", String(p));
+      const query = qs.toString();
+      return query ? `${pathname}?${query}` : pathname;
     },
-    [searchParams],
+    [searchParams, pathname],
   );
 
   const visiblePages = (() => {
@@ -96,7 +100,7 @@ function PaginationBar({
 
       <nav
         className="flex flex-wrap items-center justify-center gap-1"
-        aria-label="Pagination"
+        aria-label="Pagination des produits"
       >
         {/* Prev */}
         {page > 1 ? (
@@ -131,7 +135,7 @@ function PaginationBar({
               <Link
                 href={pageUrl(p)}
                 aria-current={p === page ? "page" : undefined}
-                aria-label={p === page ? `Page ${p}, current` : `Go to page ${p}`}
+                aria-label={p === page ? `Page ${p}, page actuelle` : `Aller à la page ${p}`}
                 className={`min-w-[2.25rem] rounded-lg px-2 py-1.5 text-sm font-medium tabular-nums text-center transition-colors ${
                   p === page
                     ? "bg-teal-700 text-white pointer-events-none"

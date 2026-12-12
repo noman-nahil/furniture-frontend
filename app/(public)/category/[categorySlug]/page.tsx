@@ -8,9 +8,16 @@ import { PageBreadcrumbs } from "@/components/seo/PageBreadcrumbs";
 import { lookupActiveCategory } from "@/lib/seo/catalog";
 import {
   breadcrumbJsonLd,
+  itemListJsonLd,
   JsonLd,
+  productListEntries,
 } from "@/lib/seo/jsonLd";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  paginatedPath,
+  paginatedTitle,
+  parsePageParam,
+} from "@/lib/seo/metadata";
 import { APP_NAME } from "@/lib/config";
 
 // ─────────────────────────────────────────────
@@ -22,8 +29,6 @@ export const revalidate = 60;
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-
-type PageParams = { params: Promise<{ categorySlug: string }> };
 
 type CategoryPageSearchParams = {
   params: Promise<{ categorySlug: string }>;
@@ -51,8 +56,12 @@ const getCategory = cache(async (slug: string) => {
 // Metadata
 // ─────────────────────────────────────────────
 
-export async function generateMetadata({ params }: PageParams): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: CategoryPageSearchParams): Promise<Metadata> {
   const { categorySlug } = await params;
+  const page = parsePageParam((await searchParams).page);
 
   const lookup = await getCategory(categorySlug);
   if (lookup.state === "unavailable") {
@@ -64,9 +73,9 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
   const description = `Découvrez les ${title} — mobilier et décoration chez ${APP_NAME}.`;
 
   return buildPageMetadata({
-    title,
+    title: paginatedTitle(title, page),
     description,
-    path: `/category/${categorySlug}`,
+    path: paginatedPath(`/category/${categorySlug}`, page),
     image: lookup.value.image,
     imageAlt: title,
     keywords: [title, "meubles", "décoration", APP_NAME],
@@ -88,10 +97,7 @@ export default async function CategoryPage({
 
   // ✅ Page number lives in the URL — shareable, bookmarkable,
   //    works with browser back/forward. Same pattern as ProductsPage.
-  const page = Math.max(
-    1,
-    parseInt(typeof sp.page === "string" ? sp.page : "1") || 1
-  );
+  const page = parsePageParam(sp.page);
 
   // ✅ server-side pagination — fetch only the current page's products.
   //    Previously fetched all products and paginated in client JS,
@@ -130,15 +136,15 @@ export default async function CategoryPage({
     <div className="rounded-xl border border-dashed border-gray-200 p-10 text-center">
       <p className="text-gray-600">
         {isError
-          ? "Products are currently unavailable. Please try again later."
-          : "No products found in this category."}
+          ? "Les produits sont momentanément indisponibles. Veuillez réessayer plus tard."
+          : "Aucun produit dans cette catégorie pour le moment."}
       </p>
     </div>
   );
 
   const crumbs = [
-    { name: "Home", path: "/" },
-    { name: "Categories", path: "/categories" },
+    { name: "Accueil", path: "/" },
+    { name: "Catégories", path: "/categories" },
     { name: displayName, path: `/category/${categorySlug}` },
   ];
   const breadcrumbLd = breadcrumbJsonLd(crumbs);
@@ -146,6 +152,13 @@ export default async function CategoryPage({
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      {products.length > 0 && (
+        <JsonLd
+          data={itemListJsonLd(productListEntries(products), {
+            startPosition: (page - 1) * DEFAULT_LIMIT + 1,
+          })}
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 py-10">
         <PageBreadcrumbs items={crumbs} />
         <div className="flex items-center justify-between gap-4 mb-8">
@@ -153,7 +166,7 @@ export default async function CategoryPage({
 
           {total > 0 && (
             <span className="text-sm text-gray-500">
-              {total} item{total === 1 ? "" : "s"}
+              {total} produit{total === 1 ? "" : "s"}
             </span>
           )}
         </div>

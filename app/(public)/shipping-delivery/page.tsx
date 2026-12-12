@@ -99,7 +99,7 @@ function SectionDivider() {
 
 export default function ShippingDeliveryPage() {
   const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Maison", path: "/" },
+    { name: "Accueil", path: "/" },
     { name: "Expédition & Livraison", path: "/shipping-delivery" },
   ]);
 

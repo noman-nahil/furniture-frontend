@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 import { APP_NAME } from "@/lib/config";
-import { breadcrumbJsonLd, JsonLd } from "@/lib/seo/jsonLd";
+import { breadcrumbJsonLd, furnitureStoresJsonLd, JsonLd } from "@/lib/seo/jsonLd";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -99,13 +99,14 @@ function IconClock() {
 
 export default function ContactPage() {
   const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Maison", path: "/" },
+    { name: "Accueil", path: "/" },
     { name: "Contact", path: "/contact" },
   ]);
 
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      <JsonLd data={furnitureStoresJsonLd()} />
 
       <div className="bg-[#FAFAF8]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">

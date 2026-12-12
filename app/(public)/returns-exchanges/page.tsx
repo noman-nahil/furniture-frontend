@@ -56,7 +56,7 @@ function SectionDivider() {
 
 export default function ReturnsExchangesPage() {
   const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Maison", path: "/" },
+    { name: "Accueil", path: "/" },
     { name: "Retours & Échanges", path: "/returns-exchanges" },
   ]);
 

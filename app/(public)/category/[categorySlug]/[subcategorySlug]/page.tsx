@@ -11,9 +11,16 @@ import {
 } from "@/lib/seo/catalog";
 import {
   breadcrumbJsonLd,
+  itemListJsonLd,
   JsonLd,
+  productListEntries,
 } from "@/lib/seo/jsonLd";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  paginatedPath,
+  paginatedTitle,
+  parsePageParam,
+} from "@/lib/seo/metadata";
 import { APP_NAME } from "@/lib/config";
 
 // ─────────────────────────────────────────────
@@ -60,10 +67,10 @@ const getSubcategoryTitles = cache(
 
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<SlugParams>;
-}): Promise<Metadata> {
+  searchParams,
+}: PageProps): Promise<Metadata> {
   const { categorySlug, subcategorySlug } = await params;
+  const page = parsePageParam((await searchParams).page);
   const [titles, category] = await Promise.all([
     getSubcategoryTitles(categorySlug, subcategorySlug),
     fetchCategoryBySlug(categorySlug),
@@ -79,9 +86,9 @@ export async function generateMetadata({
   const description = `Parcourez les ${subcategory} de la catégorie ${categoryName} chez ${APP_NAME}.`;
 
   return buildPageMetadata({
-    title,
+    title: paginatedTitle(title, page),
     description,
-    path: `/category/${categorySlug}/${subcategorySlug}`,
+    path: paginatedPath(`/category/${categorySlug}/${subcategorySlug}`, page),
     image: category?.image,
     imageAlt: title,
     keywords: [subcategory, categoryName, "meubles", APP_NAME],
@@ -98,10 +105,7 @@ export default async function SubcategoryPage({ params, searchParams }: PageProp
   const { categorySlug, subcategorySlug } = await params;
   const sp = await searchParams;
 
-  const page = Math.max(
-    1,
-    parseInt(typeof sp.page === "string" ? sp.page : "1") || 1
-  );
+  const page = parsePageParam(sp.page);
 
   // ✅ Server-side pagination — only fetches the current page's products.
   //    Previously fetched everything and paginated in client JS.
@@ -143,15 +147,15 @@ export default async function SubcategoryPage({ params, searchParams }: PageProp
     <div className="rounded-xl border border-dashed border-gray-200 p-10 text-center">
       <p className="text-gray-600">
         {isError
-          ? "Products are currently unavailable. Please try again later."
-          : `No products found in ${subDisplay}.`}
+          ? "Les produits sont momentanément indisponibles. Veuillez réessayer plus tard."
+          : "Aucun produit dans cette catégorie pour le moment."}
       </p>
     </div>
   );
 
   const crumbs = [
-    { name: "Home", path: "/" },
-    { name: "Categories", path: "/categories" },
+    { name: "Accueil", path: "/" },
+    { name: "Catégories", path: "/categories" },
     { name: catDisplay, path: `/category/${categorySlug}` },
     {
       name: subDisplay,
@@ -164,6 +168,13 @@ export default async function SubcategoryPage({ params, searchParams }: PageProp
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      {products.length > 0 && (
+        <JsonLd
+          data={itemListJsonLd(productListEntries(products), {
+            startPosition: (page - 1) * DEFAULT_LIMIT + 1,
+          })}
+        />
+      )}
       <div className="max-w-7xl mx-auto px-4 py-10">
         <PageBreadcrumbs items={crumbs} />
         <div className="flex items-center justify-between gap-4 mb-8">
@@ -174,7 +185,7 @@ export default async function SubcategoryPage({ params, searchParams }: PageProp
 
           {total > 0 && (
             <span className="text-sm text-gray-500">
-              {total} item{total === 1 ? "" : "s"}
+              {total} produit{total === 1 ? "" : "s"}
             </span>
           )}
         </div>
