@@ -363,13 +363,13 @@ type TriggerSource = "desktop" | "mobile";
             href="/login"
             className="rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-teal-50 hover:text-teal-800"
           >
-            Login
+            Connexion
           </Link>
           <Link
             href="/register"
             className="rounded-lg border border-teal-700 bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:scale-105 hover:bg-white hover:text-teal-700"
           >
-            Sign Up
+            Inscription
           </Link>
         </>
       ) : (
@@ -607,14 +607,14 @@ type TriggerSource = "desktop" | "mobile";
                   className="block rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-teal-50 hover:text-teal-800"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Login
+                  Connexion
                 </Link>
                 <Link
                   href="/register"
                   className="block rounded-lg border border-teal-700 bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:scale-105 hover:bg-white hover:text-teal-700"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  Sign Up
+                  Inscription
                 </Link>
               </>
             ) : (

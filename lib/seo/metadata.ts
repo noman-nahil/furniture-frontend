@@ -44,6 +44,55 @@ export function paginatedTitle(title: string, page: number): string {
   return page > 1 ? `${title} – Page ${page}` : title;
 }
 
+/**
+ * Catalogue text is often typed in capitals with stray spaces
+ * ("LES  CHAMBRES"). Titles and descriptions read better — and look less
+ * spammy in search results — as "Les Chambres". Mixed-case text is kept.
+ */
+export function tidySeoLabel(label: string): string {
+  const collapsed = label.replace(/\s+/g, " ").trim();
+  const letters = collapsed.replace(/[^\p{L}]/gu, "");
+  const isShouting = letters.length > 3 && letters === letters.toLocaleUpperCase("fr");
+  if (!isShouting) return collapsed;
+  return collapsed
+    .toLocaleLowerCase("fr")
+    .split(" ")
+    .map((word, index) =>
+      index > 0 && FRENCH_MINOR_WORDS.has(word)
+        ? word
+        : word.replace(/(^|[\-'’(])(\p{L})/gu, (_, sep: string, ch: string) =>
+            sep + ch.toLocaleUpperCase("fr"),
+          ),
+    )
+    .join(" ");
+}
+
+/** Stay lowercase inside a title: "Salle à Manger", "Lits de Rangement". */
+const FRENCH_MINOR_WORDS = new Set([
+  "à", "au", "aux", "avec", "de", "des", "du", "en", "et", "la", "le", "les",
+  "ou", "par", "pour", "sans", "sur",
+]);
+
+function normalizeForCompare(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * The root layout appends " | Meubles De Paris" to every title. When the
+ * title already names the shop (admin SEO titles often do), use it as-is so
+ * results do not show "… | Meubles De Paris | Meubles De Paris".
+ */
+export function documentTitle(title: string): Metadata["title"] {
+  return normalizeForCompare(title).includes(normalizeForCompare(SITE_NAME))
+    ? { absolute: title }
+    : title;
+}
+
 /** Trim at a word boundary. Titles are never truncated here. */
 export function trimMetaDescription(
   text: string,
@@ -94,7 +143,7 @@ export function buildPageMetadata({
   ];
 
   return {
-    title,
+    title: documentTitle(title),
     description: resolvedDescription,
     ...(keywords?.length ? { keywords } : {}),
     alternates: {

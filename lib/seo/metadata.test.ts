@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   buildPageMetadata,
+  documentTitle,
   paginatedPath,
   paginatedTitle,
   parsePageParam,
+  tidySeoLabel,
   trimMetaDescription,
 } from "./metadata";
 import { DEFAULT_DESCRIPTION } from "./site";
@@ -74,5 +76,40 @@ describe("pagination helpers", () => {
       path: paginatedPath("/products", 2),
     });
     expect(String(meta.alternates?.canonical)).toMatch(/\/products\?page=2$/);
+  });
+});
+
+describe("documentTitle", () => {
+  it("keeps the layout template for ordinary titles", () => {
+    expect(documentTitle("Lit Coffre PIANO Gris")).toBe("Lit Coffre PIANO Gris");
+  });
+
+  it("skips the template when the title already names the shop", () => {
+    expect(documentTitle("Chambre à Coucher Moderne Beige | Meubles De Paris")).toEqual({
+      absolute: "Chambre à Coucher Moderne Beige | Meubles De Paris",
+    });
+    expect(documentTitle("Canapés — MEUBLES DE PARIS")).toEqual({
+      absolute: "Canapés — MEUBLES DE PARIS",
+    });
+  });
+
+  it("is applied by buildPageMetadata", () => {
+    const meta = buildPageMetadata({ title: "Lits | Meubles De Paris", path: "/category/lits" });
+    expect(meta.title).toEqual({ absolute: "Lits | Meubles De Paris" });
+  });
+});
+
+describe("tidySeoLabel", () => {
+  it("title-cases shouting labels and collapses spaces", () => {
+    expect(tidySeoLabel("LES  CHAMBRES")).toBe("Les Chambres");
+    expect(tidySeoLabel("LITS COFFRE")).toBe("Lits Coffre");
+    expect(tidySeoLabel("SALLE À MANGER")).toBe("Salle à Manger");
+    expect(tidySeoLabel("LIT AVEC COFFRE")).toBe("Lit avec Coffre");
+  });
+
+  it("keeps mixed-case and short labels as typed", () => {
+    expect(tidySeoLabel("Chambres Ado")).toBe("Chambres Ado");
+    expect(tidySeoLabel(" Canapé  d’angle ")).toBe("Canapé d’angle");
+    expect(tidySeoLabel("TV")).toBe("TV");
   });
 });

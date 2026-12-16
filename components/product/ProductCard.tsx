@@ -55,7 +55,7 @@ function ProductCard({
   return (
     <Link
       href={`/products/${slugValue}`}
-      aria-label={`View ${displayName}`}
+      aria-label={`Voir ${displayName}`}
       className="group relative flex flex-col bg-[#FAFAF8] rounded-lg sm:rounded-xl overflow-hidden border border-[#E8E2D9] active:scale-[0.98] sm:active:scale-100 hover:border-[#B8935A]/40 hover:shadow-[0_8px_30px_rgba(184,147,90,0.12)] transition-all duration-300"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden ">
@@ -87,7 +87,7 @@ function ProductCard({
 
         {isNew && !badge && (
           <span className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase bg-[#1A1A1A] text-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full">
-            New
+            Nouveau
           </span>
         )}
 
@@ -98,13 +98,13 @@ function ProductCard({
         )} */}
           {oos && (
             <span className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase bg-red-600 text-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow-md">
-              Out of Stock
+              Rupture de stock
             </span>
           )}
 
         {!oos && low && (
           <span className="absolute bottom-1.5 left-1.5 sm:bottom-2.5 sm:left-2.5 z-10 text-[9px] sm:text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-1.5 py-0.5 sm:px-2 rounded-full">
-            Only a few left
+            Plus que quelques pièces
           </span>
         )}
       </div>
@@ -139,7 +139,7 @@ function ProductCard({
           </span> */}
           <div className="flex items-center gap-1.5 shrink-0">
           <span className="hidden sm:block text-[11px] font-medium uppercase tracking-wider text-[#B8935A] opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-            View Details
+            Voir le produit
           </span>
 
           <span

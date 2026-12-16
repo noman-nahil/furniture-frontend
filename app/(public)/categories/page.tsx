@@ -7,10 +7,10 @@ import { APP_NAME } from "@/lib/config";
 export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Shop by Category",
-  description: `Browse our full range of categories — furniture and home décor at ${APP_NAME}.`,
+  title: "Toutes nos catégories de meubles",
+  description: `Parcourez toutes nos catégories de meubles et de décoration chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`,
   path: "/categories",
-  keywords: ["furniture categories", "home décor", APP_NAME],
+  keywords: ["catégories de meubles", "décoration", APP_NAME],
 });
 
 /** Shape of GET /subcategories/active (parentCategory populated). */
@@ -60,15 +60,15 @@ export default async function CategoriesPage() {
         <div className="inline-flex items-center gap-2 mb-3 sm:mb-4">
           <div className="h-px w-8 sm:w-12 bg-gradient-to-r from-transparent to-[#B8935A]" />
           <span className="text-xs sm:text-sm font-semibold text-[#B8935A] uppercase tracking-wider">
-            Browse
+            Parcourir
           </span>
           <div className="h-px w-8 sm:w-12 bg-gradient-to-l from-transparent to-[#B8935A]" />
         </div>
         <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold text-gray-900 mb-2 sm:mb-3">
-          Shop by category
+          Nos catégories
         </h1>
         <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base lg:text-lg">
-          Find exactly what you&apos;re looking for, organized by room and style
+          Trouvez le meuble qu&apos;il vous faut, classé par pièce et par style
         </p>
       </div>
 

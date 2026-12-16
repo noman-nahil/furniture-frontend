@@ -298,7 +298,7 @@ export default async function ProductDetailPage({
                 )}
                 {oos && (
                   <span className="text-[10px] font-semibold tracking-wide text-[#6B6560] bg-[#F0EBE3] border border-[#E8E2D9] px-3 py-1 rounded-full">
-                    Out of stock
+                    Rupture de stock
                   </span>
                 )}
                 {!oos && low && (
@@ -339,7 +339,7 @@ export default async function ProductDetailPage({
                 aria-hidden
               />
                <span className="text-xs text-[#6B6560]">
-                {oos ? "Currently unavailable" : "In stock — ready to ship"}
+                {oos ? "Actuellement indisponible" : "En stock"}
               </span> 
             </div> */}
 
@@ -385,17 +385,17 @@ export default async function ProductDetailPage({
             <div className="flex items-center justify-between mb-7">
               <div>
                 <p className="text-[10px] font-semibold tracking-[0.12em] uppercase text-[#B8935A] mb-1">
-                  You may also like
+                  Vous aimerez aussi
                 </p>
                 <h2 className="text-xl font-semibold text-[#1A1A1A] tracking-tight">
-                  Complete the look
+                  Complétez votre intérieur
                 </h2>
               </div>
               <Link
                 href="/products"
                 className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-[#6B6560] hover:text-[#B8935A] transition-colors duration-200 group"
               >
-                View all
+                Voir tout
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform duration-200" aria-hidden />
               </Link>
             </div>

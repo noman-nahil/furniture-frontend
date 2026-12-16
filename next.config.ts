@@ -18,9 +18,41 @@ if (!r2Hostname && process.env.NODE_ENV !== "production") {
 }
 
 const nextConfig: NextConfig = {
-  // Keep OG tags in <head> for WhatsApp / Facebook / Slack (they do not
-  // execute JS and stop reading if metadata streams into <body>).
-  htmlLimitedBots: /WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|SkypeUriPreview/i,
+  // Bots listed here get <title>, description, canonical and OG tags in
+  // <head> instead of streamed into <body>. This list REPLACES Next's
+  // default, so search engines must be named too: Google ignores a
+  // rel=canonical outside <head>, and social previews (WhatsApp, Facebook,
+  // Slack) stop reading at </head>.
+  htmlLimitedBots: new RegExp(
+    [
+      // Search engines
+      "Googlebot",
+      "Google-InspectionTool",
+      "Storebot-Google",
+      "AdsBot-Google",
+      "Mediapartners-Google",
+      "bingbot",
+      "BingPreview",
+      "Applebot",
+      "DuckDuckBot",
+      "YandexBot",
+      "Baiduspider",
+      "Qwantbot",
+      "Ecosia",
+      // Social / link previews
+      "WhatsApp",
+      "facebookexternalhit",
+      "Facebot",
+      "Twitterbot",
+      "LinkedInBot",
+      "Slackbot",
+      "TelegramBot",
+      "Discordbot",
+      "Pinterest",
+      "SkypeUriPreview",
+    ].join("|"),
+    "i",
+  ),
   async rewrites() {
     return [
       {
