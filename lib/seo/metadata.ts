@@ -25,6 +25,25 @@ export type BuildPageMetadataInput = {
 
 export const META_DESCRIPTION_MAX = 160;
 
+/** Parse a `?page=` search param; anything invalid means page 1. */
+export function parsePageParam(raw: string | string[] | undefined): number {
+  const n = parseInt(typeof raw === "string" ? raw : "1", 10);
+  return Number.isFinite(n) && n > 1 ? n : 1;
+}
+
+/**
+ * Paginated listings: page 1 is the clean path, page N ≥ 2 is a distinct,
+ * self-canonical URL (Google indexes each page of a series on its own).
+ */
+export function paginatedPath(path: string, page: number): string {
+  return page > 1 ? `${path}?page=${page}` : path;
+}
+
+/** "Canapés" → "Canapés – Page 2", so paginated titles are not duplicates. */
+export function paginatedTitle(title: string, page: number): string {
+  return page > 1 ? `${title} – Page ${page}` : title;
+}
+
 /** Trim at a word boundary. Titles are never truncated here. */
 export function trimMetaDescription(
   text: string,

@@ -27,6 +27,8 @@ type SeoBlock = {
 export type ProductForMeta = StoreProduct & {
   description?: LocalizedField;
   category?: string;
+  /** Subcategory id (not populated by the API). */
+  subcategory?: string;
   seo?: Partial<Record<"fr" | "en", SeoBlock>>;
   structuredData?: {
     gtin?: string;

@@ -120,6 +120,12 @@ export type ServerFetchOptions = {
    */
   revalidate?: number;
 
+  /**
+   * Cache tags for on-demand invalidation with revalidateTag(). Only
+   * applied together with `revalidate` (no-store responses aren't cached).
+   */
+  tags?: string[];
+
   /** Max allowed response size in bytes. Default: 5MB */
   maxBytes?: number;
 
@@ -272,7 +278,9 @@ export async function serverFetch<T = unknown>(
         // Fall back to no-store rather than passing a bad value to Next.js.
         nextCache = undefined;
       } else {
-        nextCache = { revalidate };
+        nextCache = options.tags?.length
+          ? { revalidate, tags: options.tags }
+          : { revalidate };
       }
     }
 

@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { cache, Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ArrowRight } from "lucide-react";
@@ -19,12 +19,14 @@ import {
   isProductNew,
 } from "@/lib/productPrice";
 import type { StoreProduct, LocalizedField } from "@/types/product";
-import { fetchProductBySlugOrId } from "@/lib/seo/catalog";
+import { fetchProductBySlugOrId, getActiveCategories } from "@/lib/seo/catalog";
 import {
   breadcrumbJsonLd,
   JsonLd,
   productJsonLd,
+  type BreadcrumbItem,
 } from "@/lib/seo/jsonLd";
+import type { CategoryNav } from "@/types/categoryNav";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { resolveProductJsonLdDescription, resolveProductPageSeo } from "@/lib/seo/productMeta";
 import { absoluteUrl } from "@/lib/seo/site";
@@ -63,6 +65,7 @@ type Product = Omit<StoreProduct, "name" | "slug"> & {
   slug: LocalizedField;
   description?: LocalizedField;
   category?: string;
+  subcategory?: string;
   seo?: Partial<Record<"fr" | "en", SeoBlock>>;
   structuredData?: StructuredDataBlock;
   noIndex?: boolean;
@@ -81,6 +84,31 @@ function pickLocale(field: LocalizedField | undefined, locale: "fr" | "en" = LOC
 }
 
 const getProduct = cache(async (slug: string) => fetchProductBySlugOrId(slug));
+
+/**
+ * Category trail for breadcrumbs, resolved from the product's category and
+ * subcategory ids against the active taxonomy. Missing or inactive entries
+ * are simply left out — never guessed.
+ */
+function categoryTrail(
+  categories: CategoryNav[] | null,
+  categoryId?: string,
+  subcategoryId?: string,
+): BreadcrumbItem[] {
+  if (!categories || !categoryId) return [];
+  const cat = categories.find((c) => c._id === categoryId);
+  if (!cat) return [];
+  const trail: BreadcrumbItem[] = [
+    { name: cat.name, path: `/category/${cat.slug}` },
+  ];
+  const sub = subcategoryId
+    ? cat.subcategories?.find((s) => s._id === subcategoryId)
+    : undefined;
+  if (sub) {
+    trail.push({ name: sub.name, path: `/category/${cat.slug}/${sub.slug}` });
+  }
+  return trail;
+}
 
 // ─────────────────────────────────────────────
 // Metadata
@@ -152,8 +180,9 @@ export default async function ProductDetailPage({
   const displayName = pickLocale(product.name);
   const displayDescription = product.description ? pickLocale(product.description) : undefined;
 
-  // Related products
+  // Related products + taxonomy for breadcrumbs (fetched in parallel)
   let relatedProducts: Product[] = [];
+  const categoriesPromise = getActiveCategories();
   if (product.category) {
     const res = await serverFetch(
       `/products?category=${product.category}&limit=4&exclude=${product._id}`,
@@ -183,7 +212,18 @@ export default async function ProductDetailPage({
   const productSlug = pickLocale(product.slug) || slug;
   const productPath = `/products/${productSlug}`;
 
+  const crumbs: BreadcrumbItem[] = [
+    { name: "Accueil", path: "/" },
+    ...categoryTrail(await categoriesPromise, product.category, product.subcategory),
+    { name: displayName, path: productPath },
+  ];
+  // No category resolved → fall back to the catalogue as the parent level.
+  if (crumbs.length === 2) {
+    crumbs.splice(1, 0, { name: "Produits", path: "/products" });
+  }
+
   const productLd = productJsonLd({
+    sku: product._id,
     name: displayName,
     description: resolveProductJsonLdDescription(displayName, displayDescription),
     images: product.images,
@@ -196,11 +236,7 @@ export default async function ProductDetailPage({
     condition: sd?.condition,
   });
 
-  const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Products", path: "/products" },
-    { name: displayName, path: productPath },
-  ]);
+  const breadcrumbLd = breadcrumbJsonLd(crumbs);
 
   return (
     <>
@@ -217,12 +253,18 @@ export default async function ProductDetailPage({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
 
         {/* ── Breadcrumb ───────────────────────────────────────────────── */}
-        <nav aria-label="Breadcrumb" className="mb-6">
-          <ol className="flex items-center gap-1.5 text-xs text-[#A09080]">
-            <li><Link href="/" className="hover:text-[#B8935A] transition-colors">Home</Link></li>
-            <li aria-hidden className="select-none">›</li>
-            <li><Link href="/products" className="hover:text-[#B8935A] transition-colors">Products</Link></li>
-            <li aria-hidden className="select-none">›</li>
+        <nav aria-label="Fil d’Ariane" className="mb-6">
+          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-[#A09080]">
+            {crumbs.slice(0, -1).map((crumb) => (
+              <Fragment key={crumb.path}>
+                <li>
+                  <Link href={crumb.path} className="hover:text-[#B8935A] transition-colors">
+                    {crumb.name}
+                  </Link>
+                </li>
+                <li aria-hidden className="select-none">›</li>
+              </Fragment>
+            ))}
             <li className="text-[#1A1A1A] font-medium truncate max-w-[180px] sm:max-w-sm" aria-current="page">
               {displayName}
             </li>

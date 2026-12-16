@@ -39,7 +39,7 @@ function SectionDivider() {
 
 export default function AboutPage() {
   const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Maison", path: "/" },
+    { name: "Accueil", path: "/" },
     { name: "À propos", path: "/about" },
   ]);
 

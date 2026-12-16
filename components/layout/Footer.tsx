@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { APP_NAME, LOGO_PATH } from "@/lib/config";
+import { SHOWROOMS } from "@/lib/showrooms";
 
 // ─────────────────────────────────────────────
 // Icons — small inline SVGs, no extra dependency
@@ -64,35 +65,13 @@ function IconReceipt({ className = "w-4 h-4" }: { className?: string }) {
 // Data
 // ─────────────────────────────────────────────
 
-const BRANCHES = [
-  {
-    name: "Première branche",
-    address: "160 Avenue Paul Vaillant Couturier, 93120 La Courneuve, France",
-    phones: [
-      { display: "+33 7 53 30 51 09", href: "+33753305109" },
-      { display: "01 88 50 23 94", href: "+33188502394" },
-    ],
-    email: "meublesdeparis@gmail.com",
-  },
-  {
-    name: "Deuxième branche",
-    address: "2 Ter Bd Paul Vaillant Couturier 93100, Montreuil",
-    phones: [
-      { display: "+33 6 09 45 88 54", href: "+33609458854" },
-      { display: "01 48 38 22 24", href: "+33148382224" },
-    ],
-    email: "meublesdeparis@gmail.com",
-  },
-  {
-    name: "Troisième branche",
-    address: "94 Bd Félix Faure, 93300 Aubervilliers",
-    phones: [
-      { display: "+33 6 10 84 61 33", href: "+33610846133" },
-      { display: "+33 6 10 84 61 14", href: "+33610846114" },
-    ],
-    email: "meublesdeparis@gmail.com",
-  },
-] as const;
+// Shared with FurnitureStore JSON-LD (lib/seo/jsonLd.tsx).
+const BRANCHES = SHOWROOMS.map((s) => ({
+  name: s.footerLabel,
+  address: s.displayAddress,
+  phones: s.phones.map((p) => ({ display: p.display, href: p.e164 })),
+  email: s.email,
+}));
 
 const BRAND_FACTS = [
   { icon: IconDiamond, label: "Votre marque de mobilier de confiance en France" },

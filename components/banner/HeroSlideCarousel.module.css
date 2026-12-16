@@ -1,0 +1,521 @@
+/*
+ * Home page hero carousel.
+ *
+ * Breakpoints are container queries on .root (not media queries), so the
+ * admin live preview shows the true desktop / mobile layout at any width.
+ * On the storefront .root is full width, so 100cqw === 100vw.
+ */
+
+.root {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.hero {
+  --green-1: #0f7a5c;
+  --green-2: #06402f;
+  --gold: #d4aa46;
+  --gold-2: #f2d98a;
+  --gold-3: #a87a1c;
+  --photo-left: 36%;
+  --panel-width: 54%;
+  --curve: min(220px, 12cqw);
+
+  position: relative;
+  width: 100%;
+  /* 660px at 1920px wide; fixed per breakpoint so slides never shift layout. */
+  height: clamp(520px, 34.375cqw, 660px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--green-2);
+  color: #fff;
+}
+
+/* ─── Slides: incoming slide fades in over the outgoing one ─────────── */
+
+.slides {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  /* Outgoing slide stays fully visible underneath until the fade ends. */
+  transition:
+    opacity 0s linear 0.7s,
+    visibility 0s linear 0.7s;
+}
+
+.active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.7s ease;
+}
+
+/* ─── Photo ──────────────────────────────────────────────────────────── */
+
+.photo {
+  position: absolute;
+  inset: 0 0 0 var(--photo-left);
+}
+
+.img {
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ─── Green panel with the curved gold edge ──────────────────────────── */
+
+.panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: var(--panel-width);
+  background: linear-gradient(135deg, var(--green-1) 0%, var(--green-2) 100%);
+  border-radius: 0 var(--curve) var(--curve) 0 / 0 50% 50% 0;
+  box-shadow: 14px 0 40px rgba(0, 0, 0, 0.22);
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-right: 7px solid var(--gold);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  width: 100%;
+  /*
+   * Left edge lines up with the site's max-w-7xl container, but never
+   * closer than 92px so text clears the prev arrow (20px + 54px + gap).
+   */
+  padding: 40px calc(var(--curve) * 0.6) 40px max(92px, calc((100cqw - 1280px) / 2 + 32px));
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #2f2200;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.pillIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 18px 0 0;
+  font-size: clamp(2rem, 3.3cqw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.highlight {
+  display: block;
+  margin-top: 0.06em;
+  font-size: clamp(3.5rem, 6.8cqw, 8rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, var(--gold-2) 0%, var(--gold) 55%, var(--gold-3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rule {
+  display: block;
+  width: 96px;
+  height: 4px;
+  margin: 20px 0 18px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.desc {
+  display: -webkit-box;
+  max-width: 34em;
+  margin: 0 0 26px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(1rem, 1.1cqw, 1.2rem);
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btnPrimary {
+  background: #fff;
+  color: var(--green-1);
+}
+
+.btnPrimary:hover {
+  background: #f5f1e6;
+}
+
+.btnGhost {
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.btnGhost:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btnLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btnIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Double ring (gold + dark green) stays visible on white, green or photo. */
+.btn:focus-visible,
+.arrow:focus-visible,
+.dot:focus-visible {
+  outline: 3px solid var(--gold-2);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--green-2);
+}
+
+/* ─── Round badge on the photo ───────────────────────────────────────── */
+
+.circle {
+  position: absolute;
+  top: 9%;
+  right: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: clamp(110px, 9.5cqw, 176px);
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 10px;
+  border: 5px solid var(--gold);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, var(--green-1), var(--green-2));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  transform: rotate(-8deg);
+}
+
+.circleMain {
+  font-size: clamp(1.4rem, 2.2cqw, 2.5rem);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.circleSmall {
+  color: var(--gold-2);
+  font-size: clamp(0.6rem, 0.75cqw, 0.85rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/* ─── Arrows and dots ────────────────────────────────────────────────── */
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-top: -27px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green-1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.arrow:hover {
+  transform: scale(1.06);
+}
+
+.arrow svg {
+  width: 26px;
+  height: 26px;
+}
+
+.prev {
+  left: 20px;
+}
+
+.next {
+  right: 20px;
+}
+
+.dots {
+  position: absolute;
+  bottom: 22px;
+  /* Centred under the photo. */
+  left: calc(var(--photo-left) + (100% - var(--photo-left)) / 2);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(6, 64, 47, 0.6);
+  transform: translateX(-50%);
+}
+
+/* 24px hit area; the visible dot is the ::before. */
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.25s ease;
+}
+
+.dot::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  transition:
+    width 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.dot:hover::before {
+  background: #fff;
+}
+
+.dotActive {
+  width: 44px;
+}
+
+.dotActive::before,
+.dotActive:hover::before {
+  width: 34px;
+  background: var(--gold);
+}
+
+/* ─── Loading placeholder (same footprint as the carousel) ──────────── */
+
+.skeleton .panel {
+  opacity: 0.85;
+}
+
+/* ─── Tablet ─────────────────────────────────────────────────────────── */
+
+@container (max-width: 1024px) {
+  .hero {
+    --photo-left: 45%;
+    --panel-width: 62%;
+  }
+
+  /* Keeps both buttons on one row in the narrower panel. */
+  .btn {
+    padding: 0 20px;
+  }
+}
+
+/* ─── Mobile: photo on top, panel below with a curved gold top edge ─── */
+
+@container (max-width: 768px) {
+  .hero {
+    --boundary: 38%;
+    height: clamp(520px, 138cqw, 620px);
+  }
+
+  .photo {
+    inset: 0 0 auto 0;
+    height: calc(var(--boundary) + 30px);
+  }
+
+  .panel {
+    inset: var(--boundary) 0 0 0;
+    align-items: flex-start;
+    width: 100%;
+    border-radius: 50% 50% 0 0 / 28px 28px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .panel::after {
+    border-right: 0;
+    border-top: 6px solid var(--gold);
+  }
+
+  .content {
+    padding: 32px 18px 20px;
+  }
+
+  .pill {
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 0.66rem;
+  }
+
+  .pillIcon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .title {
+    margin-top: 12px;
+    font-size: clamp(1.5rem, 6.6cqw, 2.1rem);
+  }
+
+  .highlight {
+    font-size: clamp(2.75rem, 13cqw, 4rem);
+  }
+
+  .rule {
+    width: 64px;
+    height: 3px;
+    margin: 10px 0 12px;
+  }
+
+  .desc {
+    margin-bottom: 16px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .btn {
+    flex: 1 1 auto;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 12px;
+    font-size: 0.84rem;
+  }
+
+  .btnIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .phoneIcon {
+    display: none;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  /* Dots sit on the photo / panel boundary. */
+  .dots {
+    top: var(--boundary);
+    bottom: auto;
+    left: 50%;
+    background: var(--green-2);
+    box-shadow: 0 0 0 2px var(--gold);
+    transform: translate(-50%, -50%);
+  }
+
+  .circle {
+    top: 6%;
+    right: 4%;
+    width: 92px;
+    padding: 6px;
+    border-width: 4px;
+  }
+
+  .circleMain {
+    font-size: 1.25rem;
+  }
+
+  .circleSmall {
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .active,
+  .btn,
+  .arrow,
+  .dot,
+  .dot::before {
+    transition: none;
+  }
+
+  .btn:hover,
+  .arrow:hover {
+    transform: none;
+  }
+}

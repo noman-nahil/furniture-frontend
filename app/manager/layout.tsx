@@ -13,6 +13,7 @@ const navItems = [
   { href: "/manager/products", label: "Products" },
   { href: "/manager/categories", label: "Categories" },
   { href: "/manager/subcategories", label: "Subcategories" },
+  { href: "/manager/hero-slides", label: "Hero slides" },
   { href: "/manager/banners", label: "Banners" },
   { href: "/manager/homepage-sections", label: "Homepage sections" },
   { href: "/manager/settings", label: "Settings" },

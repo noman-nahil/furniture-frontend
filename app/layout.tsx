@@ -54,14 +54,9 @@ export const metadata: Metadata = {
   publisher: APP_NAME,
   applicationName: APP_NAME,
   category: "shopping",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: [{ url: "/Logo.png", type: "image/png" }],
-    apple: [{ url: "/Logo.png", type: "image/png" }],
-    shortcut: ["/Logo.png"],
-  },
+  // No site-wide canonical: each indexable page sets its own via
+  // buildPageMetadata. A root "/" here would leak onto every page that
+  // forgets to override it. Icons come from app/icon.png + app/apple-icon.png.
   manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",

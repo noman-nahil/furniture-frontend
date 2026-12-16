@@ -90,7 +90,7 @@ function Section({
 
 export default function PrivacyPolicyPage() {
   const breadcrumbLd = breadcrumbJsonLd([
-    { name: "Maison", path: "/" },
+    { name: "Accueil", path: "/" },
     { name: "Politique de confidentialité", path: "/privacy-policy" },
   ]);
 

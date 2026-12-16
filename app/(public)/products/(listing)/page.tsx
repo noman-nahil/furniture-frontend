@@ -4,7 +4,13 @@ import { PaginatedProductGrid } from "@/components/products/PaginatedProductGrid
 import type { ListProduct } from "@/components/products/PaginatedProductGrid";
 import { SearchResultsHeader } from "@/components/products/SearchResultsHeader";
 import { SearchEmptyState } from "@/components/products/SearchEmptyState";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildPageMetadata,
+  paginatedPath,
+  paginatedTitle,
+  parsePageParam,
+} from "@/lib/seo/metadata";
+import { itemListJsonLd, JsonLd, productListEntries } from "@/lib/seo/jsonLd";
 import { APP_NAME } from "@/lib/config";
 import { normalizeSearch } from "@/lib/search/normalize";
 
@@ -28,10 +34,6 @@ function parseSearchParam(raw: string | string[] | undefined): string {
   return normalizeSearch(typeof raw === "string" ? raw : "");
 }
 
-function parsePageParam(raw: string | string[] | undefined): number {
-  return Math.max(1, parseInt(typeof raw === "string" ? raw : "1") || 1);
-}
-
 export async function generateMetadata({
   searchParams,
 }: ProductsPageProps): Promise<Metadata> {
@@ -47,10 +49,12 @@ export async function generateMetadata({
     });
   }
 
+  const page = parsePageParam(params.page);
+
   return buildPageMetadata({
-    title: "Tous les produits",
+    title: paginatedTitle("Tous les produits", page),
     description: `Parcourez notre catalogue de meubles et de décoration chez ${APP_NAME}.`,
-    path: "/products",
+    path: paginatedPath("/products", page),
     keywords: ["catalogue meubles", "décoration", APP_NAME],
   });
 }
@@ -98,15 +102,22 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <SearchEmptyState search="" variant="error" />
   ) : (
     <div className="rounded-2xl border border-dashed border-gray-200 bg-[#FAFAF8] px-6 py-14 text-center">
-      <p className="text-lg font-semibold text-gray-900">No products found</p>
+      <p className="text-lg font-semibold text-gray-900">Aucun produit trouvé</p>
       <p className="mt-2 text-sm text-gray-600">
-        Check back soon for new arrivals.
+        De nouveaux meubles arrivent bientôt.
       </p>
     </div>
   );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+      {!search && products.length > 0 && (
+        <JsonLd
+          data={itemListJsonLd(productListEntries(products), {
+            startPosition: (page - 1) * DEFAULT_LIMIT + 1,
+          })}
+        />
+      )}
       <SearchResultsHeader
         search={search}
         total={total}
