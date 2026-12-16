@@ -262,8 +262,8 @@ function Slide({
           src={slide.image.url}
           alt={slide.image.alt}
           fill
-          // Photo spans the right ~64% on desktop, full width on mobile.
-          sizes="(max-width: 768px) 100vw, 64vw"
+          // Photo fills the right ~70% on desktop, full width on mobile.
+          sizes="(max-width: 768px) 100vw, 70vw"
           priority={position === 0}
           unoptimized={!isOptimizableImage(slide.image.url)}
           className={styles.img}

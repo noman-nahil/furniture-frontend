@@ -98,8 +98,9 @@ export function HeroSlidePreview({ slide }: { slide: HeroSlideDTO }) {
         </div>
       </div>
       <p className="mt-2 text-[10px] text-slate-500">
-        Shown at {designWidth}px wide. Keep the main subject of the photo on the right:
-        the green panel covers the left side on desktop.
+        Shown at {designWidth}px wide. The photo fills the right 70% on desktop
+        (about 1340×660): a landscape image of about 2000×1000 (2:1) is shown almost
+        untrimmed.
       </p>
     </div>
   );
