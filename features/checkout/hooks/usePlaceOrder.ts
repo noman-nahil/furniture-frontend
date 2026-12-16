@@ -3,10 +3,11 @@
 
 import { useState } from "react";
 import { getMetaCapiContext } from "@/lib/analytics/metaBrowser";
-import { trackPurchase } from "@/lib/analytics/events";
+import { trackPurchase, type PurchasePayload } from "@/lib/analytics/events";
 import { setCart } from "@/lib/cart";
 import { pickLocale } from "@/lib/locale";
 import { checkoutApi, type DeliveryAddress } from "../api/checkoutApi";
+import { confirmationUrl, saveLastOrder } from "../lastOrder";
 import type { ValidatedCartItem } from "@/features/cart/types";
 
 function generateIdempotencyKey(): string {
@@ -25,6 +26,11 @@ export function usePlaceOrder() {
   // was lost (e.g. network drop right after the write).
   const [idempotencyKey] = useState(generateIdempotencyKey);
 
+  /**
+   * Places the order. On success the caller navigates to
+   * /checkout/confirmation, which sends the Purchase event — Meta expects
+   * Purchase from a confirmation page, not from the checkout form.
+   */
   async function submit(
     deliveryAddress: DeliveryAddress,
     validatedItems: ValidatedCartItem[],
@@ -40,7 +46,8 @@ export function usePlaceOrder() {
       deliveryAddress,
       deliveryType: "cash_on_delivery",
       idempotencyKey,
-      meta: meta ?? undefined,
+      // The server Purchase must carry the same page URL as the Pixel one.
+      meta: meta ? { ...meta, event_source_url: confirmationUrl() } : undefined,
     });
 
     setLoading(false);
@@ -50,7 +57,7 @@ export function usePlaceOrder() {
       window.dispatchEvent(new CustomEvent("cart-update"));
       setTrackingToken(result.trackingToken || null);
       if (result.trackingToken) {
-        trackPurchase({
+        const purchase: PurchasePayload = {
           transactionId: result.trackingToken,
           value: subtotal,
           eventId: meta?.event_id,
@@ -61,7 +68,12 @@ export function usePlaceOrder() {
             price: item.price,
             quantity: item.quantity,
           })),
-        });
+        };
+        // Without sessionStorage the confirmation page cannot send it, so
+        // send it here rather than lose the conversion.
+        if (!saveLastOrder({ trackingToken: result.trackingToken, purchase })) {
+          trackPurchase(purchase);
+        }
       }
       return true;
     }

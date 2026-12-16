@@ -11,6 +11,7 @@ import { usePlaceOrder } from "./hooks/usePlaceOrder";
 import { DeliveryAddressForm } from "./components/DeliveryAddressForm";
 import { OrderSummaryPanel } from "./components/OrderSummaryPanel";
 import { OrderSuccessPanel } from "./components/OrderSuccessPanel";
+import { CONFIRMATION_PATH } from "./lastOrder";
 import type { CheckoutStep } from "./types";
 
 type CheckoutFlowProps = {
@@ -63,7 +64,11 @@ export default function CheckoutFlow({ userData }: CheckoutFlowProps) {
     setValidationError("");
 
     const success = await placeOrder.submit(deliveryForm.toDeliveryAddress(), validatedItems, total);
-    if (success) setStep("success");
+    if (success) {
+      // "success" first so the empty-cart effect does not send us to /cart.
+      setStep("success");
+      router.replace(CONFIRMATION_PATH);
+    }
   }
 
   if (!mounted || (cartItems.length === 0 && step !== "success")) {

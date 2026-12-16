@@ -3,6 +3,7 @@ import { readStoredConsent } from "@/lib/consent/storage";
 import { createAnalyticsEventId } from "./metaBrowser";
 import { getMetaPixelId } from "./config";
 import { pushDataLayer, type DataLayerEntry } from "./dataLayer";
+import { mirrorToConversionsApi } from "./metaServer";
 
 export type AnalyticsItem = {
   itemId: string;
@@ -109,9 +110,15 @@ function withEventId(entry: DataLayerEntry, eventId?: string): DataLayerEntry {
   };
 }
 
-function pushMarketingEvent(entry: DataLayerEntry): void {
-  if (!canTrackMarketing()) return;
+function pushMarketingEvent(entry: DataLayerEntry): boolean {
+  if (!canTrackMarketing()) return false;
   pushDataLayer(entry);
+  return true;
+}
+
+/** Pixel via GTM plus a server copy (same event_id) for Conversions API. */
+function pushMarketingEventWithServerCopy(entry: DataLayerEntry): void {
+  if (pushMarketingEvent(entry)) mirrorToConversionsApi(entry);
 }
 
 export const META_CONSENT_GRANTED_EVENT = "meta_consent_granted";
@@ -200,7 +207,7 @@ export function buildViewItemEvent(payload: ViewItemPayload): DataLayerEntry {
 }
 
 export function trackViewItem(payload: ViewItemPayload): void {
-  pushMarketingEvent(buildViewItemEvent(payload));
+  pushMarketingEventWithServerCopy(buildViewItemEvent(payload));
 }
 
 export function buildAddToCartEvent(payload: AddToCartPayload): DataLayerEntry {
@@ -223,7 +230,7 @@ export function buildAddToCartEvent(payload: AddToCartPayload): DataLayerEntry {
 }
 
 export function trackAddToCart(payload: AddToCartPayload): void {
-  pushMarketingEvent(buildAddToCartEvent(payload));
+  pushMarketingEventWithServerCopy(buildAddToCartEvent(payload));
 }
 
 export function buildBeginCheckoutEvent(
@@ -255,7 +262,7 @@ export function trackBeginCheckout(payload: BeginCheckoutPayload): void {
   const signature = checkoutSignature(payload);
   if (readSessionKey(BEGIN_CHECKOUT_DEDUP_KEY) === signature) return;
   writeSessionKey(BEGIN_CHECKOUT_DEDUP_KEY, signature);
-  pushMarketingEvent(buildBeginCheckoutEvent(payload));
+  pushMarketingEventWithServerCopy(buildBeginCheckoutEvent(payload));
 }
 
 export function buildPurchaseEvent(payload: PurchasePayload): DataLayerEntry {
