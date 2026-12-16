@@ -17,9 +17,15 @@
   --gold: #d4aa46;
   --gold-2: #f2d98a;
   --gold-3: #a87a1c;
-  --photo-left: 36%;
-  --panel-width: 54%;
-  --curve: min(220px, 12cqw);
+  /*
+   * Side by side: text panel 30%, photo 70%, photo never under the panel.
+   * The panel never gets narrower than 340px, or the text can't fit
+   * (so it is 30% from ~1135px up and wider than 30% below that).
+   */
+  --panel-width: max(340px, 30%);
+  --photo-left: var(--panel-width);
+  --curve: min(80px, 4cqw);
+  --panel-bg: linear-gradient(180deg, var(--green-1) 0%, var(--green-2) 100%);
 
   position: relative;
   width: 100%;
@@ -27,7 +33,8 @@
   height: clamp(520px, 34.375cqw, 660px);
   overflow: hidden;
   isolation: isolate;
-  background: var(--green-2);
+  /* Same gradient as the panel, so the corners beside the curve blend in. */
+  background: var(--panel-bg);
   color: #fff;
 }
 
@@ -56,11 +63,12 @@
   transition: opacity 0.7s ease;
 }
 
-/* ─── Photo ──────────────────────────────────────────────────────────── */
+/* ─── Photo: fills the right side, starting at the panel's edge ─────── */
 
 .photo {
   position: absolute;
   inset: 0 0 0 var(--photo-left);
+  overflow: hidden;
 }
 
 .img {
@@ -77,9 +85,8 @@
   display: flex;
   align-items: center;
   width: var(--panel-width);
-  background: linear-gradient(135deg, var(--green-1) 0%, var(--green-2) 100%);
+  background: var(--panel-bg);
   border-radius: 0 var(--curve) var(--curve) 0 / 0 50% 50% 0;
-  box-shadow: 14px 0 40px rgba(0, 0, 0, 0.22);
 }
 
 .panel::after {
@@ -94,11 +101,8 @@
 .content {
   position: relative;
   width: 100%;
-  /*
-   * Left edge lines up with the site's max-w-7xl container, but never
-   * closer than 92px so text clears the prev arrow (20px + 54px + gap).
-   */
-  padding: 40px calc(var(--curve) * 0.6) 40px max(92px, calc((100cqw - 1280px) / 2 + 32px));
+  /* Both arrows sit on the photo, so the text only needs a normal margin. */
+  padding: 36px calc(var(--curve) * 0.6 + 8px) 36px clamp(28px, 3cqw, 64px);
 }
 
 .pill {
@@ -106,11 +110,11 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 7px 14px;
   border-radius: 999px;
   background: var(--gold);
   color: #2f2200;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   line-height: 1.2;
@@ -124,8 +128,8 @@
 }
 
 .title {
-  margin: 18px 0 0;
-  font-size: clamp(2rem, 3.3cqw, 4rem);
+  margin: 16px 0 0;
+  font-size: clamp(1.6rem, 2.6cqw, 3rem);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -135,7 +139,7 @@
 .highlight {
   display: block;
   margin-top: 0.06em;
-  font-size: clamp(3.5rem, 6.8cqw, 8rem);
+  font-size: clamp(2.75rem, 5.5cqw, 6rem);
   font-weight: 900;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -147,9 +151,9 @@
 
 .rule {
   display: block;
-  width: 96px;
+  width: 72px;
   height: 4px;
-  margin: 20px 0 18px;
+  margin: 16px 0 14px;
   border-radius: 2px;
   background: var(--gold);
 }
@@ -157,11 +161,11 @@
 .desc {
   display: -webkit-box;
   max-width: 34em;
-  margin: 0 0 26px;
+  margin: 0 0 20px;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.9);
-  font-size: clamp(1rem, 1.1cqw, 1.2rem);
-  line-height: 1.55;
+  font-size: clamp(0.9rem, 0.95cqw, 1.1rem);
+  line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
   line-clamp: 4;
@@ -169,10 +173,18 @@
 
 /* ─── Buttons ────────────────────────────────────────────────────────── */
 
+/* Side by side when the panel has room, otherwise each takes a full row. */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 10px;
+}
+
+/* Each button is as wide as its label; it wraps to its own row (full
+   width) rather than truncating. */
+.actions > .btn {
+  flex: 1 1 auto;
+  padding: 0 20px;
 }
 
 .btn {
@@ -305,8 +317,9 @@
   height: 26px;
 }
 
+/* On the photo, not over the text. */
 .prev {
-  left: 20px;
+  left: calc(var(--photo-left) + 20px);
 }
 
 .next {
@@ -376,14 +389,10 @@
 /* ─── Tablet ─────────────────────────────────────────────────────────── */
 
 @container (max-width: 1024px) {
-  .hero {
-    --photo-left: 45%;
-    --panel-width: 62%;
-  }
-
-  /* Keeps both buttons on one row in the narrower panel. */
   .btn {
-    padding: 0 20px;
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 0.9rem;
   }
 }
 
@@ -454,6 +463,11 @@
   .actions {
     flex-wrap: nowrap;
     gap: 10px;
+  }
+
+  .actions > .btn {
+    flex: 1 1 auto;
+    padding: 0 12px;
   }
 
   .btn {
