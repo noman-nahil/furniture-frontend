@@ -17,6 +17,7 @@ import {
   paginatedPath,
   paginatedTitle,
   parsePageParam,
+  tidySeoLabel,
 } from "@/lib/seo/metadata";
 import { APP_NAME } from "@/lib/config";
 
@@ -69,8 +70,8 @@ export async function generateMetadata({
   }
   if (lookup.state === "missing") notFound();
 
-  const title = lookup.value.name;
-  const description = `Découvrez les ${title} — mobilier et décoration chez ${APP_NAME}.`;
+  const title = tidySeoLabel(lookup.value.name);
+  const description = `${title} : découvrez notre sélection chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`;
 
   return buildPageMetadata({
     title: paginatedTitle(title, page),

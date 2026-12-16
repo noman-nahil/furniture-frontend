@@ -351,6 +351,10 @@ export function plainDescription(htmlOrText: string, max = 160): string {
     .replace(/&gt;/g,     ">")
     .replace(/&quot;/g,   '"')
     .replace(/&#39;/g,    "'")
+    // Emojis (🛒 📍 ✅ …) look like spam in search snippets and waste the
+    // 160-character budget. Keycap/variation/joiner marks go with them.
+    .replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0E}\u{FE0F}\u{200D}\u{20E3}]/gu, " ")
+    .replace(/\s+([,.])/g, "$1")
     .replace(/\s+/g,      " ")      // collapse whitespace
     .trim();
 

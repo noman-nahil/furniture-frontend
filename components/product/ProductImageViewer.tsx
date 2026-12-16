@@ -248,7 +248,7 @@ const list = useMemo(() => {
         >
           <img
             src={getImageUrl(list[current])}
-            alt={`${alt} — image ${current + 1} of ${len}`}
+            alt={`${alt} — photo ${current + 1} sur ${len}`}
             draggable={false}
             style={{
               maxWidth:  "100%",
@@ -367,7 +367,7 @@ const list = useMemo(() => {
                     ? "border-[#B8935A] opacity-100 scale-105"
                     : "border-white/15 opacity-40 hover:opacity-70 hover:border-white/30",
                 ].join(" ")}
-                aria-label={`Image ${i + 1}`}
+                aria-label={`Photo ${i + 1}`}
                 aria-pressed={i === current}
               >
                 <img
@@ -428,7 +428,7 @@ const list = useMemo(() => {
                   ? "ring-2 ring-[#B8935A] ring-offset-1 ring-offset-[#F0EBE3] opacity-100"
                   : "opacity-55 hover:opacity-85",
               ].join(" ")}
-              aria-label={`View image ${i + 1} of ${len}`}
+              aria-label={`Voir la photo ${i + 1} sur ${len}`}
               aria-pressed={i === current}
             >
               <Image

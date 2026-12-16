@@ -85,13 +85,13 @@ export default function ProductAddToCart({ product }: Props) {
 
   const handleAddToCart = useCallback(() => {
     if (addToCartOrError()) {
-      toast.success("Added to cart 🛒");
+      toast.success("Ajouté au panier 🛒");
     }
   }, [addToCartOrError]);
 
   const handleBuyNow = useCallback(() => {
     if (addToCartOrError()) {
-      toast.success("Added — continue to checkout");
+      toast.success("Ajouté — finalisez votre commande");
       router.push("/checkout");
     }
   }, [addToCartOrError, router]);
@@ -145,7 +145,7 @@ export default function ProductAddToCart({ product }: Props) {
           disabled={disabled}
           className="min-h-11 w-full flex-1 rounded-lg bg-teal-700 px-8 py-3 text-base font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 sm:py-4 sm:text-lg"
         >
-          {outOfStock ? "Out of Stock" : "Add to Cart"}
+          {outOfStock ? "Rupture de stock" : "Ajouter au panier"}
         </button>
         <button
           type="button"

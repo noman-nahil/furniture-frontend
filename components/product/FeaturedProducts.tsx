@@ -151,7 +151,7 @@ export function FeaturedProducts({
               href={viewAllHref}
               className="group inline-flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-full border border-[#E8E2D9] bg-[#FAFAF8] px-3 py-1.5 sm:px-5 sm:py-2.5 text-[11px] sm:text-sm font-medium tracking-[0.04em] text-[#1A1A1A] transition-all duration-300 ease-out hover:border-[#B8935A]/45 hover:bg-white hover:text-[#B8935A] hover:shadow-[0_4px_16px_rgba(184,147,90,0.12)] active:scale-[0.98]"
             >
-              <span>View All</span>
+              <span>Voir tout</span>
               <ArrowRight
                 className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5"
                 aria-hidden

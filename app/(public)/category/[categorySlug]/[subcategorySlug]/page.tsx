@@ -20,6 +20,7 @@ import {
   paginatedPath,
   paginatedTitle,
   parsePageParam,
+  tidySeoLabel,
 } from "@/lib/seo/metadata";
 import { APP_NAME } from "@/lib/config";
 
@@ -81,9 +82,10 @@ export async function generateMetadata({
   }
   if (titles.state === "missing") notFound();
 
-  const { subcategory, category: categoryName } = titles.value;
+  const subcategory = tidySeoLabel(titles.value.subcategory);
+  const categoryName = tidySeoLabel(titles.value.category);
   const title = `${subcategory} · ${categoryName}`;
-  const description = `Parcourez les ${subcategory} de la catégorie ${categoryName} chez ${APP_NAME}.`;
+  const description = `${subcategory} (${categoryName}) : découvrez notre sélection chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`;
 
   return buildPageMetadata({
     title: paginatedTitle(title, page),
