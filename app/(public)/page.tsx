@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment, Suspense } from "react";
-import HeroCarousel from "@/components/banner/HeroCarousel";
-import type { HeroBanner } from "@/components/banner/HeroCarousel";
+import HeroSlideCarousel, { HeroSlideSkeleton } from "@/components/banner/HeroSlideCarousel";
 import { FeaturedProducts } from "@/components/product/FeaturedProducts";
 import { CategoryCard } from "@/features/catalog/components/CategoryCard";
 import type { PublicHomepageSection } from "@/features/homepage-sections/types";
 import { serverFetch, isServerFetchError } from "@/lib/serverFetch";
 import { buildPageMetadata } from "@/lib/seo/metadata";
 import { furnitureStoresJsonLd, JsonLd } from "@/lib/seo/jsonLd";
+import { getHeroSlides } from "@/lib/heroSlides";
+import { HERO_PHONE } from "@/features/hero-slides/constants";
 import { SHOWROOMS } from "@/lib/showrooms";
 import {
   DEFAULT_DESCRIPTION,
@@ -36,20 +37,15 @@ export const metadata: Metadata = {
 // each in without blocking the rest of the page.
 // ─────────────────────────────────────────────
 
+/** Hero: database-driven slides (admin → Hero slides). Hidden when none are live. */
 async function HeroCarouselSection() {
-  const res = await serverFetch<HeroBanner[]>("/banners", { revalidate: 60 });
+  const slides = await getHeroSlides();
 
-  if (isServerFetchError(res)) {
+  if (!slides || slides.length === 0) {
     return null;
   }
 
-  return <HeroCarousel banners={res} />;
-}
-
-function HeroCarouselSkeleton() {
-  return (
-    <div className="w-full h-[300px] sm:h-[500px] md:h-[600px] lg:h-[700px] bg-gray-200 animate-pulse" />
-  );
+  return <HeroSlideCarousel slides={slides} phone={HERO_PHONE} intervalMs={10_000} />;
 }
 
 function SectionDivider() {
@@ -234,7 +230,7 @@ export default function HomePage() {
     <>
       <JsonLd data={furnitureStoresJsonLd()} />
 
-      <Suspense fallback={<HeroCarouselSkeleton />}>
+      <Suspense fallback={<HeroSlideSkeleton />}>
         <HeroCarouselSection />
       </Suspense>
 

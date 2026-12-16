@@ -15,6 +15,10 @@ type BannerImageUploaderProps = {
   onClearStaged: () => void;
   onMarkRemoveExisting: () => void;
   onUndoRemoveExisting: () => void;
+  /** Hide "Remove image" where an image is mandatory. Default true. */
+  allowRemove?: boolean;
+  /** Accessible name of the drop zone. */
+  label?: string;
 };
 
 export function BannerImageUploader({
@@ -25,6 +29,8 @@ export function BannerImageUploader({
   onClearStaged,
   onMarkRemoveExisting,
   onUndoRemoveExisting,
+  allowRemove = true,
+  label = "Upload banner image",
 }: BannerImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -47,7 +53,7 @@ export function BannerImageUploader({
         onClick={() => inputRef.current?.click()}
         role="button"
         tabIndex={0}
-        aria-label="Upload banner image"
+        aria-label={label}
         onKeyDown={(e) => e.key === "Enter" && inputRef.current?.click()}
         className={[
           "relative flex aspect-[16/9] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors",
@@ -95,7 +101,7 @@ export function BannerImageUploader({
 
       {/* Explicit "delete, don't replace" action — only shown when there's
           an actual saved image to remove and no new file is currently staged. */}
-      {existingImage && !staged && (
+      {allowRemove && existingImage && !staged && (
         <button
           type="button"
           onClick={removeExisting ? onUndoRemoveExisting : onMarkRemoveExisting}
