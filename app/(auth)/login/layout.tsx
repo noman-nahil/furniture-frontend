@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Login",
-  description: "Sign in to your Meubles De Paris account.",
+  title: "Connexion",
+  description: "Connectez-vous à votre compte client Meubles De Paris.",
   robots: { index: false, follow: false },
 };
 

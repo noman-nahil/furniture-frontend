@@ -260,7 +260,8 @@ function Slide({
       <div className={styles.photo}>
         <Image
           src={slide.image.url}
-          alt={slide.image.alt}
+          // Admin alt text first; the slide title is a better fallback than none.
+          alt={slide.image.alt || slide.title}
           fill
           // Photo fills the right ~70% on desktop, full width on mobile.
           sizes="(max-width: 768px) 100vw, 70vw"
@@ -286,10 +287,11 @@ function Slide({
             </p>
           )}
 
-          <h2 className={styles.title}>
+          {/* Not a heading: slide text is promotional, the page H1 sits below. */}
+          <p className={styles.title}>
             {slide.title}
             {slide.highlight && <span className={styles.highlight}> {slide.highlight}</span>}
-          </h2>
+          </p>
 
           <span className={styles.rule} aria-hidden />
 

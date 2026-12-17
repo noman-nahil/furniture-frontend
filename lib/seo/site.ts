@@ -5,10 +5,12 @@ export { PRODUCTION_SITE_URL };
 
 export const SITE_NAME = APP_NAME;
 
-export const DEFAULT_TITLE = `${APP_NAME} — Canapés, lits et mobilier`;
+/** Home / fallback title: "… | Meubles De Paris", 54 characters. */
+export const DEFAULT_TITLE = `Canapés, lits et chambres à coucher | ${APP_NAME}`;
 
+/** 140–160 characters. Cities match lib/showrooms.ts. */
 export const DEFAULT_DESCRIPTION =
-  "Canapés, lits, chambres et meubles. Découvrez le mobilier et la décoration chez Meubles De Paris.";
+  "Canapés, lits, chambres à coucher et tables à manger : découvrez Meubles De Paris en ligne et dans nos showrooms de La Courneuve, Montreuil et Aubervilliers.";
 
 /** Local fallback social image (1200×630-friendly hero). Always absolute via metadataBase / absoluteUrl. */
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.jpg";

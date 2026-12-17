@@ -19,7 +19,7 @@ const ZOOM_MAX  = 2.5;
 type Props    = { images?: string[] | null; alt?: string };
 type PanState = { x: number; y: number };
 
-export default function ProductImageViewer({ images, alt = "Product" }: Props) {
+export default function ProductImageViewer({ images, alt = "Meuble Meubles De Paris" }: Props) {
 const list = useMemo(() => {
   const raw = images?.filter(Boolean) ?? [];
 
@@ -173,7 +173,7 @@ const list = useMemo(() => {
       className="fixed inset-0 z-[9999] flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label={`${alt} — image ${current + 1} of ${len}`}
+      aria-label={`${alt} – photo ${current + 1} sur ${len}`}
     >
       <div className="absolute inset-0 bg-black/75 backdrop-blur-lg" onClick={close} />
 
@@ -204,7 +204,7 @@ const list = useMemo(() => {
           transition-colors duration-150
           focus:outline-none focus-visible:ring-2 focus-visible:ring-white
         "
-        aria-label="Close"
+        aria-label="Fermer"
       >
         <X className="w-5 h-5" aria-hidden />
       </button>
@@ -241,23 +241,17 @@ const list = useMemo(() => {
             userSelect: "none",
             width: "100%",
             height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: "relative",
           }}
         >
-          <img
+          <Image
             src={getImageUrl(list[current])}
-            alt={`${alt} — photo ${current + 1} sur ${len}`}
+            alt={`${alt} – photo ${current + 1} sur ${len}`}
             draggable={false}
-            style={{
-              maxWidth:  "100%",
-              maxHeight: "100%",
-              width:     "auto",
-              height:    "auto",
-              objectFit: "contain",
-              display:   "block",
-            }}
+            fill
+            sizes="100vw"
+            unoptimized={isRemoteImage(list[current])}
+            style={{ objectFit: "contain" }}
           />
         </div>
 
@@ -276,7 +270,7 @@ const list = useMemo(() => {
                 transition-colors duration-150
                 focus:outline-none focus-visible:ring-2 focus-visible:ring-white
               "
-              aria-label="Previous image"
+              aria-label="Photo précédente"
             >
               <ChevronLeft className="w-6 h-6" aria-hidden />
             </button>
@@ -293,7 +287,7 @@ const list = useMemo(() => {
                 transition-colors duration-150
                 focus:outline-none focus-visible:ring-2 focus-visible:ring-white
               "
-              aria-label="Next image"
+              aria-label="Photo suivante"
             >
               <ChevronRight className="w-6 h-6" aria-hidden />
             </button>
@@ -314,7 +308,7 @@ const list = useMemo(() => {
             onClick={zoomOut}
             disabled={zoom <= ZOOM_MIN}
             className="flex items-center justify-center w-9 h-9 rounded-full text-white hover:bg-white/15 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
-            aria-label="Zoom out"
+            aria-label="Dézoomer"
           >
             <ZoomOut className="w-4 h-4" aria-hidden />
           </button>
@@ -323,7 +317,7 @@ const list = useMemo(() => {
             type="button"
             onClick={fitScreen}
             className="px-3 text-xs font-semibold text-white/60 hover:text-white tabular-nums min-w-[46px] text-center transition-colors"
-            title="Fit to screen (press 0)"
+            title="Ajuster à l’écran (touche 0)"
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -333,7 +327,7 @@ const list = useMemo(() => {
             onClick={zoomIn}
             disabled={zoom >= ZOOM_MAX}
             className="flex items-center justify-center w-9 h-9 rounded-full text-white hover:bg-white/15 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
-            aria-label="Zoom in"
+            aria-label="Zoomer"
           >
             <ZoomIn className="w-4 h-4" aria-hidden />
           </button>
@@ -344,8 +338,8 @@ const list = useMemo(() => {
             type="button"
             onClick={fitScreen}
             className="flex items-center justify-center w-9 h-9 rounded-full text-white hover:bg-white/15 transition-colors"
-            aria-label="Fit to screen"
-            title="Fit to screen"
+            aria-label="Ajuster à l’écran"
+            title="Ajuster à l’écran"
           >
             <Minimize2 className="w-4 h-4" aria-hidden />
           </button>
@@ -362,18 +356,21 @@ const list = useMemo(() => {
                 onClick={() => { goTo(i); resetZoom(); }}
                 onDoubleClick={(e) => e.stopPropagation()}
                 className={[
-                  "shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all duration-200",
+                  "relative shrink-0 w-14 h-14 rounded-xl overflow-hidden border-2 transition-all duration-200",
                   i === current
                     ? "border-[#B8935A] opacity-100 scale-105"
                     : "border-white/15 opacity-40 hover:opacity-70 hover:border-white/30",
                 ].join(" ")}
-                aria-label={`Photo ${i + 1}`}
+                aria-label={`Voir la photo ${i + 1} sur ${len}`}
                 aria-pressed={i === current}
               >
-                <img
+                <Image
                   src={getImageUrl(img)}
                   alt=""
-                  className="w-full h-full object-contain bg-[#111] p-0.5"
+                  fill
+                  sizes="56px"
+                  unoptimized={isRemoteImage(img)}
+                  className="object-contain bg-[#111] p-0.5"
                   draggable={false}
                 />
               </button>
@@ -393,7 +390,7 @@ const list = useMemo(() => {
           type="button"
           onClick={() => openAt(current)}
           className="group relative flex h-full w-full items-center justify-center p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8935A] focus-visible:ring-inset"
-          aria-label={`View ${alt} fullscreen`}
+          aria-label={`Agrandir la photo : ${alt}`}
         >
           <Image
             src={getImageUrl(src)}
@@ -409,7 +406,7 @@ const list = useMemo(() => {
             aria-hidden
           >
             <ZoomIn className="w-3 h-3" />
-            Click to zoom
+            Cliquer pour agrandir
           </span>
         </button>
       </div>

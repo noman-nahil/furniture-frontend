@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "À propos de nous",
   description:
-    "L’histoire de Meubles De Paris – Bangladesh Furniture : plus de 12 ans au service de Paris, mobilier importé de Turquie et d’Italie, trois magasins dont un showroom de 5 000 m² à La Courneuve.",
+    "Meubles De Paris : mobilier importé de Turquie et d’Italie, trois showrooms à La Courneuve, Montreuil et Aubervilliers, livraison en Île-de-France.",
   path: "/about",
   keywords: [
     "à propos",
@@ -23,7 +23,6 @@ export const metadata: Metadata = buildPageMetadata({
 const ADVANTAGES = [
   "Livraison rapide et installation professionnelle",
   "Paiement en plusieurs fois sans frais",
-  "Jusqu’à 30 % de réduction pour tous les clients",
   "Service multilingue en bengali, français et anglais",
 ] as const;
 
@@ -80,7 +79,7 @@ export default function AboutPage() {
           <div className="space-y-6 text-sm sm:text-base leading-relaxed text-[#6B6560]">
             <p>
               Meubles De Paris – Bangladesh Furniture est fier de servir la
-              communauté parisienne depuis plus de 12 ans. Fondée par Salim Reza,
+              communauté parisienne. Fondée par Salim Reza,
               notre entreprise est née d’une mission simple : offrir aux foyers
               français des meubles de haute qualité, élégants et accessibles, tout
               en restant profondément attachée à ses racines bangladaises.
@@ -94,10 +93,8 @@ export default function AboutPage() {
               design contemporain.
             </p>
             <p>
-              Avec trois magasins en région parisienne, dont un showroom principal
-              de 5 000 m² à La Courneuve, Meubles De Paris est aujourd’hui l’une
-              des enseignes de mobilier les plus importantes et les plus reconnues
-              de Paris.
+              Vous pouvez découvrir nos meubles dans nos trois showrooms de
+              Seine-Saint-Denis, à La Courneuve, Montreuil et Aubervilliers.
             </p>
           </div>
 

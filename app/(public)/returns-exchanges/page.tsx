@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Retours & Échanges",
   description:
-    "Politique de retours et d’échanges de Meubles De Paris : 14 jours après livraison, conditions, frais et démarches auprès du service client.",
+    "Politique de retours et d’échanges de Meubles De Paris : délai de 14 jours après livraison, conditions, frais et démarches auprès de notre service client.",
   path: "/returns-exchanges",
   keywords: [
     "retours",

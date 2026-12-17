@@ -14,6 +14,7 @@ import {
 } from "@/lib/seo/jsonLd";
 import {
   buildPageMetadata,
+  catalogDescription,
   paginatedPath,
   paginatedTitle,
   parsePageParam,
@@ -71,7 +72,7 @@ export async function generateMetadata({
   if (lookup.state === "missing") notFound();
 
   const title = tidySeoLabel(lookup.value.name);
-  const description = `${title} : découvrez notre sélection chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`;
+  const description = catalogDescription(title);
 
   return buildPageMetadata({
     title: paginatedTitle(title, page),

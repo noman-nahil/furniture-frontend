@@ -3,13 +3,13 @@ import CheckoutFlow from "@/features/checkout/CheckoutFlow";
 import { getServerUser } from "@/lib/auth/getServerUser";
 
 export const metadata: Metadata = {
-  title: "Checkout",
+  title: "Finaliser ma commande",
   description:
-    "Complete your order with delivery details. Cash on delivery at Meubles De Paris.",
+    "Indiquez votre adresse de livraison et finalisez votre commande chez Meubles De Paris. Paiement à la livraison.",
   openGraph: {
-    title: "Checkout",
+    title: "Finaliser ma commande",
     description:
-      "Complete your order with delivery details. Cash on delivery at Meubles De Paris.",
+      "Indiquez votre adresse de livraison et finalisez votre commande chez Meubles De Paris. Paiement à la livraison.",
   },
   robots: { index: false, follow: false },
 };

@@ -9,7 +9,7 @@ import {
   JsonLd,
   productListEntries,
 } from "@/lib/seo/jsonLd";
-import { buildPageMetadata } from "@/lib/seo/metadata";
+import { buildPageMetadata, catalogDescription } from "@/lib/seo/metadata";
 
 export const revalidate = 60;
 
@@ -32,7 +32,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     title: section.title,
-    description: `Découvrez la sélection « ${section.title} » de meubles et de décoration chez ${APP_NAME}.`,
+    description: catalogDescription(`Sélection « ${section.title} »`),
     path: `/${section.slug}`,
     keywords: [section.title, "meubles", "mobilier", APP_NAME],
   });

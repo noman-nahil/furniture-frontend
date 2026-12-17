@@ -8,7 +8,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Toutes nos catégories de meubles",
-  description: `Parcourez toutes nos catégories de meubles et de décoration chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`,
+  description: `Canapés, lits, chambres, tables, armoires : parcourez toutes nos catégories de meubles chez ${APP_NAME}. Commandez en ligne et payez à la livraison.`,
   path: "/categories",
   keywords: ["catégories de meubles", "décoration", APP_NAME],
 });

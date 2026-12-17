@@ -27,10 +27,17 @@ describe("furnitureStoresJsonLd", () => {
     ]);
   });
 
-  it("never declares hours or ratings that are not confirmed", () => {
-    const json = JSON.stringify(furnitureStoresJsonLd());
-    expect(json).not.toContain("openingHours");
-    expect(json).not.toContain("aggregateRating");
+  it("declares the confirmed daily 10:00–20:00 hours for every store", () => {
+    for (const store of furnitureStoresJsonLd()) {
+      const [spec] = store.openingHoursSpecification;
+      expect(spec.dayOfWeek).toHaveLength(7);
+      expect(spec.opens).toBe("10:00");
+      expect(spec.closes).toBe("20:00");
+    }
+  });
+
+  it("never declares ratings without a real review source", () => {
+    expect(JSON.stringify(furnitureStoresJsonLd())).not.toContain("aggregateRating");
   });
 
   it("shares the organization @id", () => {
