@@ -311,7 +311,8 @@ type TriggerSource = "desktop" | "mobile";
           fill
           sizes="(min-width: 1024px) 96px, (min-width: 768px) 80px, 64px"
           className="object-contain"
-          priority
+          // Above the fold, so never lazy; preload is kept for the hero slide.
+          loading="eager"
         />
       </div>
       <div className="flex flex-col items-stretch leading-none px-0 md:px-1">

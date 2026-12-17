@@ -7,7 +7,7 @@ export type HeroSlideDTO = {
   _id: string;
   badge?: { icon?: HeroBadgeIcon; label?: string };
   title: string;
-  /** Large gold text under the title, e.g. "2027". */
+  /** Large gold text under the title, e.g. a year (pair it with endsAt). */
   highlight?: string;
   description?: string;
   cta?: { label?: string; href?: string };

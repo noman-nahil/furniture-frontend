@@ -138,8 +138,8 @@ export function HeroSlideForm({ formState }: { formState: FormState }) {
           <Field id="hero-title" label="Title">
             <input {...text("title", FIELD_LIMITS.title, "Bonne Année")} required />
           </Field>
-          <Field id="hero-highlight" label="Highlight" optional hint="Large gold text under the title, e.g. 2027.">
-            <input {...text("highlight", FIELD_LIMITS.highlight, "2027")} />
+          <Field id="hero-highlight" label="Highlight" optional hint="Large gold text under the title. For a dated message (e.g. a year), set an end date below so it stops showing on time.">
+            <input {...text("highlight", FIELD_LIMITS.highlight, String(new Date().getFullYear()))} />
           </Field>
           <Field
             id="hero-description"

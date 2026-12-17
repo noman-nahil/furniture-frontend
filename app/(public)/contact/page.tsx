@@ -6,7 +6,7 @@ import { breadcrumbJsonLd, furnitureStoresJsonLd, JsonLd } from "@/lib/seo/jsonL
 import { buildPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Contact",
+  title: "Contact et adresses des showrooms",
   description:
     "Contactez Meubles De Paris par téléphone, e-mail ou dans nos showrooms. Assistance 24h/24 et 7j/7 — nous parlons bengali, français et anglais.",
   path: "/contact",

@@ -5,8 +5,8 @@ import { buildPageMetadata } from "@/lib/seo/metadata";
 import { APP_NAME } from "@/lib/config";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Track Order",
-  description: `Track your order status and details with your order ID at ${APP_NAME}.`,
+  title: "Suivi de commande",
+  description: `Suivez l’état de votre commande ${APP_NAME} avec votre numéro de commande.`,
   path: "/order-tracking",
   noIndex: true,
   noFollow: true,

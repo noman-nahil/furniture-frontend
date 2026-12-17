@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { APP_NAME, LOGO_PATH } from "@/lib/config";
-import { SHOWROOMS } from "@/lib/showrooms";
+import { openingHoursLabel, SHOWROOMS } from "@/lib/showrooms";
 
 // ─────────────────────────────────────────────
 // Icons — small inline SVGs, no extra dependency
@@ -21,6 +21,15 @@ function IconPhone({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden>
       <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2C9.163 21 3 14.837 3 7a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
+function IconClock({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 2" />
     </svg>
   );
 }
@@ -71,6 +80,7 @@ const BRANCHES = SHOWROOMS.map((s) => ({
   address: s.displayAddress,
   phones: s.phones.map((p) => ({ display: p.display, href: p.e164 })),
   email: s.email,
+  hours: openingHoursLabel(s.openingHours),
 }));
 
 const BRAND_FACTS = [
@@ -138,9 +148,9 @@ function BranchCard({ branch }: { branch: (typeof BRANCHES)[number] }) {
 
   return (
     <div>
-      <h3 className="text-[13px] font-semibold text-white uppercase tracking-[0.1em] mb-3.5 pb-1.5 border-b border-white/25 inline-block">
+      <p className="text-[13px] font-semibold text-white uppercase tracking-[0.1em] mb-3.5 pb-1.5 border-b border-white/25 inline-block">
         {branch.name}
-      </h3>
+      </p>
       <ul className="space-y-2.5 text-sm text-white/70">
         <li className="flex gap-2.5">
           <IconMapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#B8935A]" />
@@ -161,6 +171,10 @@ function BranchCard({ branch }: { branch: (typeof BRANCHES)[number] }) {
               </span>
             ))}
           </span>
+        </li>
+        <li className="flex gap-2.5 items-start">
+          <IconClock className="w-4 h-4 mt-0.5 shrink-0 text-[#B8935A]" />
+          <span className="leading-snug">{branch.hours}</span>
         </li>
         <li className="flex gap-2.5 items-center">
           <IconMail className="w-4 h-4 shrink-0 text-[#B8935A]" />
@@ -186,9 +200,9 @@ function LinkColumn({
 }) {
   return (
     <div>
-      <h3 className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
+      <p className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
         {title}
-      </h3>
+      </p>
       <ul className="space-y-2.5">
         {links.map((link) => (
           <li key={link.name}>
@@ -226,18 +240,18 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
           <div className="sm:col-span-2 lg:col-span-1">
-            <h3 className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
+            <p className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
               À propos de nous
-            </h3>
+            </p>
             <p className="text-sm text-[#6B6560] leading-relaxed">
-              <span className="font-semibold text-[#1A1A1A]">Meubles De Paris</span> est un spécialiste du mobilier moderne et abordable, proposant une large sélection de canapés, lits, salles à manger, armoires et meubles design importés de Turquie et d&rsquo;Italie. Forte de plus de 12 ans d&rsquo;expérience, l&rsquo;entreprise dispose de plusieurs magasins en région parisienne, dont un vaste showroom de 5 000 m² à La Courneuve.
+              <span className="font-semibold text-[#1A1A1A]">Meubles De Paris</span> est un spécialiste du mobilier moderne et abordable, proposant une large sélection de canapés, lits, salles à manger, armoires et meubles design importés de Turquie et d&rsquo;Italie. L&rsquo;entreprise dispose de trois showrooms en région parisienne, à La Courneuve, Montreuil et Aubervilliers.
             </p>
           </div>
 
           <div>
-            <h3 className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
+            <p className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
               {APP_NAME}
-            </h3>
+            </p>
             <ul className="space-y-3">
               {BRAND_FACTS.map(({ icon: Icon, label }) => (
                 <li key={label} className="flex items-start gap-2.5 text-sm text-[#6B6560]">
@@ -249,9 +263,9 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
+            <p className="text-[11px] font-semibold text-[#1A1A1A] uppercase tracking-[0.12em] mb-4 pb-1.5 border-b border-[#B8935A]/40 inline-block">
               Informations
-            </h3>
+            </p>
             <ul className="space-y-2.5">
               {INFO_LINKS.map((link) => (
                 <li key={link.name}>

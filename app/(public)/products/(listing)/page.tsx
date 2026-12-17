@@ -53,7 +53,7 @@ export async function generateMetadata({
 
   return buildPageMetadata({
     title: paginatedTitle("Tous les produits", page),
-    description: `Parcourez notre catalogue de meubles et de décoration chez ${APP_NAME}.`,
+    description: `Tout le catalogue ${APP_NAME} : canapés, lits, chambres à coucher, tables à manger, armoires et meubles TV. Commandez en ligne et payez à la livraison.`,
     path: paginatedPath("/products", page),
     keywords: ["catalogue meubles", "décoration", APP_NAME],
   });

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import CartContent from "@/features/cart/CartContent";
 
 export const metadata: Metadata = {
-  title: "Shopping Cart",
-  description: "Review items in your cart before checkout at Meubles De Paris.",
+  title: "Mon panier",
+  description: "Vérifiez les articles de votre panier avant de passer commande chez Meubles De Paris.",
   robots: { index: false, follow: false },
 };
 

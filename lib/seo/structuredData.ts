@@ -76,9 +76,9 @@ export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
 }
 
 /**
- * One FurnitureStore per showroom (local pack / Maps).
- * No openingHoursSpecification until hours are confirmed per store —
- * see lib/showrooms.ts. Never add ratings here without a real review source.
+ * One FurnitureStore per showroom (local pack / Maps). Address, phone and
+ * hours all come from lib/showrooms.ts, the same data the footer shows.
+ * Never add ratings here without a real review source.
  */
 export function furnitureStoresJsonLd(showrooms: readonly Showroom[] = SHOWROOMS) {
   return showrooms.map((store) => ({
@@ -98,6 +98,14 @@ export function furnitureStoresJsonLd(showrooms: readonly Showroom[] = SHOWROOMS
       addressRegion: "Île-de-France",
       addressCountry: "FR",
     },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: store.openingHours.days.map((d) => `https://schema.org/${d}`),
+        opens: store.openingHours.opens,
+        closes: store.openingHours.closes,
+      },
+    ],
     parentOrganization: { "@id": organizationId() },
   }));
 }
