@@ -1,6 +1,6 @@
 import { getClientApiBaseUrl, joinApiUrl } from "@/lib/apiUrl";
 import type { DataLayerEntry } from "./dataLayer";
-import { readMetaClickIds } from "./metaBrowser";
+import { getOrCreateExternalId, readMetaClickIds } from "./metaBrowser";
 
 /**
  * Funnel events the backend mirrors to the Meta Conversions API. Purchase and
@@ -26,6 +26,7 @@ export type MetaServerEventBody = {
     event_id: string;
     fbp?: string;
     fbc?: string;
+    external_id?: string;
     event_source_url?: string;
   };
 };
@@ -68,12 +69,14 @@ export function buildMetaServerEventBody(
     if (numItems !== undefined) customData.num_items = numItems;
   }
 
+  const externalId = getOrCreateExternalId();
   return {
     event_name: eventName,
     custom_data: customData,
     meta: {
       event_id: eventId,
       ...readMetaClickIds(),
+      ...(externalId ? { external_id: externalId } : {}),
       ...(pageUrl ? { event_source_url: pageUrl } : {}),
     },
   };

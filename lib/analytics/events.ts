@@ -1,6 +1,6 @@
 import { CURRENCY_CODE } from "@/lib/config";
 import { readStoredConsent } from "@/lib/consent/storage";
-import { createAnalyticsEventId } from "./metaBrowser";
+import { createAnalyticsEventId, getOrCreateExternalId } from "./metaBrowser";
 import { getMetaPixelId } from "./config";
 import { pushDataLayer, type DataLayerEntry } from "./dataLayer";
 import { mirrorToConversionsApi } from "./metaServer";
@@ -103,10 +103,14 @@ const META_EVENT_NAMES: Record<string, string> = {
 
 function withEventId(entry: DataLayerEntry, eventId?: string): DataLayerEntry {
   const eventName = typeof entry.event === "string" ? entry.event : "";
+  // Read by the GTM Meta Pixel tag (advanced matching → external_id) so the
+  // Pixel and the server copy carry the same visitor id. Consent-gated.
+  const externalId = getOrCreateExternalId();
   return {
     ...entry,
     event_id: eventId || createAnalyticsEventId(),
     meta_event: META_EVENT_NAMES[eventName] || eventName,
+    ...(externalId ? { external_id: externalId } : {}),
   };
 }
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cookieJar } from "./testing/cookieJar";
 import { CONSENT_COOKIE_NAME } from "@/lib/consent/types";
 import {
   buildAddToCartEvent,
@@ -21,7 +22,7 @@ describe("buildMetaServerEventBody", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("reuses the Pixel event_id and product data for AddToCart", () => {
-    vi.stubGlobal("document", { cookie: "_fbp=fb.1.1710000000.123456" });
+    vi.stubGlobal("document", cookieJar("_fbp=fb.1.1710000000.123456"));
     const entry = buildAddToCartEvent({
       itemId: "665f0c0a1b2c3d4e5f607182",
       contentId: "canape-oslo",
@@ -48,7 +49,7 @@ describe("buildMetaServerEventBody", () => {
   });
 
   it("maps view_item to ViewContent", () => {
-    vi.stubGlobal("document", { cookie: "" });
+    vi.stubGlobal("document", cookieJar(""));
     const entry = buildViewItemEvent({
       itemId: "665f0c0a1b2c3d4e5f607182",
       contentId: "canape-oslo",
@@ -59,7 +60,7 @@ describe("buildMetaServerEventBody", () => {
   });
 
   it("adds num_items for InitiateCheckout", () => {
-    vi.stubGlobal("document", { cookie: "" });
+    vi.stubGlobal("document", cookieJar(""));
     const entry = buildBeginCheckoutEvent({
       value: 900,
       items: [
@@ -74,7 +75,7 @@ describe("buildMetaServerEventBody", () => {
   });
 
   it("never mirrors Purchase (the order endpoint sends it)", () => {
-    vi.stubGlobal("document", { cookie: "" });
+    vi.stubGlobal("document", cookieJar(""));
     const entry = buildPurchaseEvent({
       transactionId: "TOKEN",
       value: 10,
@@ -96,7 +97,7 @@ describe("trackAddToCart server copy", () => {
     process.env.NEXT_PUBLIC_API_URL = "https://api.meublesdeparis.com/api";
     const dataLayer: Record<string, unknown>[] = [];
     const fetchMock = vi.fn(() => Promise.resolve(new Response(null, { status: 202 })));
-    vi.stubGlobal("document", { cookie: consentCookie(marketing) });
+    vi.stubGlobal("document", cookieJar(consentCookie(marketing)));
     vi.stubGlobal("window", {
       location: { href: PAGE, hostname: "meublesdeparis.com" },
       dataLayer,

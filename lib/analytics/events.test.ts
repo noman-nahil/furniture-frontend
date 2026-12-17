@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cookieJar } from "./testing/cookieJar";
 import { CONSENT_COOKIE_NAME } from "@/lib/consent/types";
 import { getMetaCapiContext } from "./metaBrowser";
 import { pushDataLayer } from "./dataLayer";
@@ -327,7 +328,7 @@ describe("consent and event_id", () => {
 
   it("does not publish the Pixel ID or CAPI context without marketing consent", () => {
     const dataLayer: Record<string, unknown>[] = [];
-    vi.stubGlobal("document", { cookie: consentCookie(false) });
+    vi.stubGlobal("document", cookieJar(consentCookie(false)));
     vi.stubGlobal("window", {
       location: { href: "https://meublesdeparis.com/contact" },
       dataLayer,
@@ -346,9 +347,7 @@ describe("consent and event_id", () => {
   it("publishes Pixel ID and a unique CAPI event_id after marketing consent", () => {
     const dataLayer: Record<string, unknown>[] = [];
     process.env.NEXT_PUBLIC_META_PIXEL_ID = "253140121215662";
-    vi.stubGlobal("document", {
-      cookie: `${consentCookie(true)}; _fbp=fb.1.1710000000.123456`,
-    });
+    vi.stubGlobal("document", cookieJar(`${consentCookie(true)}; _fbp=fb.1.1710000000.123456`));
     vi.stubGlobal("window", {
       location: { href: "https://meublesdeparis.com/checkout" },
       dataLayer,

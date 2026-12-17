@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { publishMetaPixelId } from "@/lib/analytics/events";
+import { clearExternalId } from "@/lib/analytics/metaBrowser";
 import { applyConsentMode } from "@/lib/analytics/dataLayer";
 import {
   getConsentSnapshot,
@@ -63,12 +64,14 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
 
   const rejectAll = useCallback(() => {
     const record = writeStoredConsent({ analytics: false, marketing: false });
+    clearExternalId();
     applyConsentMode(record);
     setPreferencesOpen(false);
   }, []);
 
   const savePreferences = useCallback((choices: ConsentChoices) => {
     const record = writeStoredConsent(choices);
+    if (!record.marketing) clearExternalId();
     applyConsentMode(record);
     setPreferencesOpen(false);
   }, []);
