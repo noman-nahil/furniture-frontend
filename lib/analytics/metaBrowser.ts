@@ -4,6 +4,7 @@ export type MetaCapiContext = {
   event_id: string;
   fbp?: string;
   fbc?: string;
+  external_id?: string;
   event_source_url?: string;
 };
 
@@ -56,6 +57,57 @@ function buildFbcFromClickId(fbclid: string): string | undefined {
   return `fb.1.${Date.now()}.${clean}`;
 }
 
+/**
+ * Anonymous visitor id sent to Meta as `external_id` (Pixel and Conversions
+ * API), which improves event match quality. It is random — it says nothing
+ * about the person — and exists only with marketing consent: created on the
+ * first tracked event after consent, deleted when consent is withdrawn.
+ * 64 hex characters, the same shape as the SHA-256 Meta expects, so the
+ * Pixel and the server send the identical string.
+ */
+export const EXTERNAL_ID_COOKIE = "_mdp_eid";
+/** 13 months: the CNIL maximum for a tracking cookie. */
+const EXTERNAL_ID_MAX_AGE_SECONDS = 60 * 60 * 24 * 395;
+const EXTERNAL_ID_RE = /^[a-f0-9]{64}$/;
+
+function randomHex(bytes: number): string | undefined {
+  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") {
+    return undefined;
+  }
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function writeExternalIdCookie(value: string, maxAge: number): void {
+  if (typeof document === "undefined") return;
+  const secure =
+    typeof window !== "undefined" && window.location?.protocol === "https:"
+      ? "; Secure"
+      : "";
+  document.cookie = `${EXTERNAL_ID_COOKIE}=${value}; Max-Age=${maxAge}; Path=/; SameSite=Lax${secure}`;
+}
+
+/** The visitor id, created if needed. Undefined without marketing consent. */
+export function getOrCreateExternalId(): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  if (readStoredConsent()?.marketing !== true) return undefined;
+
+  const existing = readCookie(EXTERNAL_ID_COOKIE);
+  if (existing && EXTERNAL_ID_RE.test(existing)) return existing;
+
+  const created = randomHex(32);
+  if (!created) return undefined;
+  writeExternalIdCookie(created, EXTERNAL_ID_MAX_AGE_SECONDS);
+  return created;
+}
+
+/** Called when marketing consent is refused or withdrawn. */
+export function clearExternalId(): void {
+  if (readCookie(EXTERNAL_ID_COOKIE) === null) return;
+  writeExternalIdCookie("", 0);
+}
+
 export function createAnalyticsEventId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
@@ -85,9 +137,11 @@ export function getMetaCapiContext(): MetaCapiContext | null {
   if (readStoredConsent()?.marketing !== true) return null;
 
   const clickIds = readMetaClickIds();
+  const externalId = getOrCreateExternalId();
   return {
     event_id: createAnalyticsEventId(),
     ...clickIds,
+    ...(externalId ? { external_id: externalId } : {}),
     event_source_url: window.location.href,
   };
 }
