@@ -1,5 +1,6 @@
 // features/promo-popup/promoPopupApi.ts
 import { apiFetch, authenticatedFetch } from "@/lib/authClient";
+import { getClientApiBaseUrl, joinApiUrl } from "@/lib/apiUrl";
 import type { PromoPopupPayload, PromoPopupSettings } from "./types";
 
 export const PROMO_POPUP_QUERY_KEY = ["promo-popup", "admin"] as const;
@@ -7,12 +8,22 @@ export const PROMO_POPUP_QUERY_KEY = ["promo-popup", "admin"] as const;
 export const promoPopupApi = {
   get: () => apiFetch<PromoPopupSettings>("/promo-popup/admin"),
 
-  save: (payload: PromoPopupPayload) =>
-    apiFetch<PromoPopupSettings>("/promo-popup", {
+  /** Multipart: the settings as a JSON `payload` field + optional `image` file. */
+  save: async (payload: PromoPopupPayload, image: File | null) => {
+    const form = new FormData();
+    form.append("payload", JSON.stringify(payload));
+    if (image) form.append("image", image);
+    const res = await authenticatedFetch(joinApiUrl(getClientApiBaseUrl(), "/promo-popup"), {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }),
+      body: form,
+    });
+    const data = (await res.json().catch(() => ({}))) as PromoPopupSettings & {
+      message?: string;
+      error?: string;
+    };
+    if (!res.ok) throw new Error(data.message ?? data.error ?? "Could not save the offer popup.");
+    return data as PromoPopupSettings;
+  },
 
   /**
    * Clears the storefront's cached popup (Next.js route on this origin).

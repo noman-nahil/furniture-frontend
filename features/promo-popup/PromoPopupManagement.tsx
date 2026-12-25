@@ -4,10 +4,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { ArrowDown, ArrowUp, Loader2, Plus, X } from "lucide-react";
+import { ImagePlus, Link2, Loader2, Trash2, X } from "lucide-react";
 import { getImageUrl } from "@/lib/image";
-import { formatCurrency } from "@/lib/formatCurrency";
-import { getFinalPrice } from "@/lib/productPrice";
 import { toPromoPopupData } from "@/lib/promoPopupData";
 import { PromoPopupCard } from "@/components/promo/PromoPopupCard";
 import { useCountdown } from "@/components/promo/useCountdown";
@@ -15,9 +13,10 @@ import { ProductPickerDialog } from "@/features/homepage-sections/components/Pro
 import type { SectionProduct } from "@/features/homepage-sections/types";
 import { isoToLocalInput, localInputToIso } from "@/features/hero-slides/utils/form";
 import { PROMO_POPUP_QUERY_KEY, promoPopupApi } from "./promoPopupApi";
-import type { PromoPopupAdminProduct, PromoPopupSettings } from "./types";
+import type { PromoPopupLinkedProduct, PromoPopupSettings } from "./types";
 
-const MAX_PRODUCTS = 3;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type FormState = {
   enabled: boolean;
@@ -26,7 +25,11 @@ type FormState = {
   highlight: string;
   subtitle: string;
   description: string;
-  products: PromoPopupAdminProduct[];
+  offerName: string;
+  price: string;
+  oldPrice: string;
+  imageAlt: string;
+  product: PromoPopupLinkedProduct | null;
   ctaLabel: string;
   ctaHref: string;
   phone: string;
@@ -35,16 +38,42 @@ type FormState = {
   showCountdown: boolean;
 };
 
-const TEXT_LIMITS: Record<string, number> = {
+type TextKey =
+  | "badge"
+  | "title"
+  | "highlight"
+  | "subtitle"
+  | "description"
+  | "offerName"
+  | "imageAlt"
+  | "ctaLabel"
+  | "ctaHref"
+  | "phone";
+
+const TEXT_LIMITS: Record<TextKey, number> = {
   badge: 40,
   title: 60,
   highlight: 16,
   subtitle: 90,
   description: 300,
+  offerName: 80,
+  imageAlt: 120,
   ctaLabel: 40,
   ctaHref: 500,
   phone: 30,
 };
+
+function priceToInput(value: number | null): string {
+  return value == null ? "" : String(value).replace(".", ",");
+}
+
+/** "499,90" → 499.9; "" → null; anything else is sent as typed for the API to reject. */
+function inputToPrice(value: string): number | string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed.replace(",", "."));
+  return Number.isFinite(n) ? n : trimmed;
+}
 
 function toForm(s: PromoPopupSettings): FormState {
   return {
@@ -54,7 +83,11 @@ function toForm(s: PromoPopupSettings): FormState {
     highlight: s.highlight,
     subtitle: s.subtitle,
     description: s.description,
-    products: s.products,
+    offerName: s.offerName,
+    price: priceToInput(s.price),
+    oldPrice: priceToInput(s.oldPrice),
+    imageAlt: s.imageAlt,
+    product: s.product,
     ctaLabel: s.ctaLabel,
     ctaHref: s.ctaHref,
     phone: s.phone,
@@ -64,30 +97,18 @@ function toForm(s: PromoPopupSettings): FormState {
   };
 }
 
-function fromPicker(p: SectionProduct): PromoPopupAdminProduct {
+function fromPicker(p: SectionProduct): PromoPopupLinkedProduct {
   return {
     _id: p._id,
     name: { fr: p.name?.fr ?? "", en: p.name?.en },
     slug: { fr: p.slug?.fr ?? "", en: p.slug?.en },
     images: p.images ?? [],
-    price: p.price,
-    // Shown until the save returns the server's price.
-    finalPrice: getFinalPrice(p),
-    quantity: p.quantity,
     status: p.status,
   };
 }
 
-function toPicker(p: PromoPopupAdminProduct): SectionProduct {
-  return {
-    _id: p._id,
-    name: p.name,
-    slug: p.slug,
-    images: p.images,
-    price: p.price,
-    quantity: p.quantity,
-    status: p.status,
-  } as SectionProduct;
+function toPicker(p: PromoPopupLinkedProduct): SectionProduct {
+  return { ...p, price: 0 } as SectionProduct;
 }
 
 /** Where the popup stands right now, from the saved settings. */
@@ -131,32 +152,57 @@ export function PromoPopupManagement() {
     staleTime: 30_000,
   });
   const [form, setForm] = useState<FormState | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   // Page-load time for the status pill; impure calls stay out of render.
   const [loadedAt] = useState(() => Date.now());
 
   // Seed (and reseed after a save) from the server copy.
   useEffect(() => {
-    if (data) setForm(toForm(data));
+    if (!data) return;
+    setForm(toForm(data));
+    setImageFile(null);
+    setRemoveImage(false);
   }, [data]);
+
+  // A local preview URL for a chosen file, released when replaced.
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   const save = useMutation({
     mutationFn: (f: FormState) =>
-      promoPopupApi.save({
-        enabled: f.enabled,
-        badge: f.badge,
-        title: f.title,
-        highlight: f.highlight,
-        subtitle: f.subtitle,
-        description: f.description,
-        products: f.products.map((p) => p._id),
-        ctaLabel: f.ctaLabel,
-        ctaHref: f.ctaHref,
-        phone: f.phone,
-        startsAt: localInputToIso(f.startsAt),
-        endsAt: localInputToIso(f.endsAt),
-        showCountdown: f.showCountdown,
-      }),
+      promoPopupApi.save(
+        {
+          enabled: f.enabled,
+          badge: f.badge,
+          title: f.title,
+          highlight: f.highlight,
+          subtitle: f.subtitle,
+          description: f.description,
+          offerName: f.offerName,
+          price: inputToPrice(f.price) as number | null,
+          oldPrice: inputToPrice(f.oldPrice) as number | null,
+          imageAlt: f.imageAlt,
+          product: f.product?._id ?? null,
+          ctaLabel: f.ctaLabel,
+          ctaHref: f.ctaHref,
+          phone: f.phone,
+          startsAt: localInputToIso(f.startsAt),
+          endsAt: localInputToIso(f.endsAt),
+          showCountdown: f.showCountdown,
+          removeImage,
+        },
+        imageFile,
+      ),
     onSuccess: (saved) => {
       qc.setQueryData(PROMO_POPUP_QUERY_KEY, saved);
       void promoPopupApi.revalidateStorefront();
@@ -166,8 +212,17 @@ export function PromoPopupManagement() {
       toast.error(err instanceof Error ? err.message : "Could not save the offer popup."),
   });
 
+  /** The photo the popup will show: new file, else saved photo, else the linked product's. */
+  const effectiveImage = useMemo(() => {
+    if (imagePreviewUrl) return imagePreviewUrl;
+    if (!removeImage && data?.image) return data.image;
+    return form?.product?.images?.[0] ?? "";
+  }, [imagePreviewUrl, removeImage, data?.image, form?.product]);
+
   const preview = useMemo(() => {
-    if (!form) return null;
+    if (!form || !effectiveImage) return null;
+    const price = inputToPrice(form.price);
+    const oldPrice = inputToPrice(form.oldPrice);
     return toPromoPopupData({
       version: "preview",
       badge: form.badge,
@@ -175,14 +230,21 @@ export function PromoPopupManagement() {
       highlight: form.highlight,
       subtitle: form.subtitle,
       description: form.description,
-      products: form.products.map((p) => ({ ...p, finalPrice: p.finalPrice ?? p.price })),
+      offer: {
+        name: form.offerName || form.product?.name.fr || "",
+        image: effectiveImage,
+        imageAlt: form.imageAlt,
+        price: typeof price === "number" ? price : null,
+        oldPrice: typeof oldPrice === "number" ? oldPrice : null,
+        productSlug: form.product?.slug.fr ?? "",
+      },
       ctaLabel: form.ctaLabel,
       ctaHref: form.ctaHref,
       phone: form.phone,
       endsAt: localInputToIso(form.endsAt),
       showCountdown: form.showCountdown,
     });
-  }, [form]);
+  }, [form, effectiveImage]);
   const countdown = useCountdown(preview?.showCountdown ? preview.endsAt : null, true);
 
   if (isLoading || (!form && !error)) {
@@ -203,22 +265,36 @@ export function PromoPopupManagement() {
   const status = liveStatus(data, loadedAt);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
-  const text = (key: keyof typeof TEXT_LIMITS) => ({
-    value: form[key as keyof FormState] as string,
+  const text = (key: TextKey) => ({
+    value: form[key],
     maxLength: TEXT_LIMITS[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      set(key as keyof FormState, e.target.value as never),
+      set(key, e.target.value),
     className: inputClass,
   });
 
-  function move(index: number, direction: -1 | 1) {
-    if (!form) return;
-    const target = index + direction;
-    if (target < 0 || target >= form.products.length) return;
-    const next = [...form.products];
-    [next[index], next[target]] = [next[target], next[index]];
-    set("products", next);
+  function chooseFile(file: File | undefined) {
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) {
+      toast.error("Use a JPEG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error("The image must be 5 MB or smaller.");
+      return;
+    }
+    setImageFile(file);
+    setRemoveImage(false);
   }
+
+  const hasSavedImage = Boolean(data?.image) && !removeImage;
+  const photoSource = imageFile
+    ? "New photo (saved when you press Save)"
+    : hasSavedImage
+      ? "Uploaded photo"
+      : form.product?.images?.[0]
+        ? "No photo uploaded: using the linked product’s photo"
+        : "No photo yet";
 
   return (
     <div className="space-y-6">
@@ -234,7 +310,7 @@ export function PromoPopupManagement() {
         </span>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
         <form
           className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/60 p-5"
           onSubmit={(e) => {
@@ -246,7 +322,7 @@ export function PromoPopupManagement() {
             <span>
               <span className="block text-sm font-medium text-slate-100">Show on the website</span>
               <span className="block text-[11px] text-slate-500">
-                Needs a title and at least one product.
+                Needs a title and a photo.
               </span>
             </span>
             <input
@@ -256,6 +332,142 @@ export function PromoPopupManagement() {
               className="h-5 w-5 accent-amber-400"
             />
           </label>
+
+          {/* Offer: photo, name, price — the popup's own, independent of the product page. */}
+          <fieldset className="space-y-4 rounded-lg border border-slate-800 p-4">
+            <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-amber-300">
+              The offer
+            </legend>
+
+            <div className="flex gap-4">
+              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-slate-700 bg-slate-950">
+                {effectiveImage ? (
+                  <img
+                    src={effectiveImage.startsWith("blob:") ? effectiveImage : getImageUrl(effectiveImage)}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-full items-center justify-center text-[11px] text-slate-600">
+                    No photo
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <p className="text-xs text-slate-400">{photoSource}</p>
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:bg-slate-800">
+                    <ImagePlus className="h-3.5 w-3.5" aria-hidden />
+                    {hasSavedImage || imageFile ? "Replace photo" : "Upload photo"}
+                    <input
+                      type="file"
+                      accept={IMAGE_TYPES.join(",")}
+                      className="sr-only"
+                      onChange={(e) => {
+                        chooseFile(e.target.files?.[0]);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {imageFile ? (
+                    <button
+                      type="button"
+                      onClick={() => setImageFile(null)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden /> Cancel new photo
+                    </button>
+                  ) : hasSavedImage ? (
+                    <button
+                      type="button"
+                      onClick={() => setRemoveImage(true)}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-red-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden /> Remove photo
+                    </button>
+                  ) : null}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  JPEG, PNG or WebP, up to 5 MB. A portrait or square photo looks best.
+                </p>
+              </div>
+            </div>
+
+            <Field label="Product name shown" hint="E.g. Matelas Letta 160×200">
+              <input {...text("offerName")} placeholder="Matelas Letta" />
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Offer price (€)" hint="Shown big, in gold">
+                <input
+                  value={form.price}
+                  onChange={(e) => set("price", e.target.value)}
+                  inputMode="decimal"
+                  placeholder="499"
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="Old price (€), optional" hint="Shown crossed out">
+                <input
+                  value={form.oldPrice}
+                  onChange={(e) => set("oldPrice", e.target.value)}
+                  inputMode="decimal"
+                  placeholder="799"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+            <p className="text-[11px] text-slate-500">
+              These prices are only for the popup. They do not change the product’s price in the shop
+              or at checkout.
+            </p>
+
+            <div>
+              <span className="mb-1 block text-xs font-medium text-slate-300">
+                Link to a product (optional)
+              </span>
+              {form.product ? (
+                <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-2">
+                  <img
+                    src={getImageUrl(form.product.images?.[0])}
+                    alt=""
+                    className="h-9 w-9 shrink-0 rounded-md border border-slate-700 bg-white object-contain"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-xs text-slate-100">
+                    {form.product.name.fr || form.product.name.en}
+                    {form.product.status && form.product.status !== "active" ? (
+                      <span className="ml-2 text-amber-400">({form.product.status}: link hidden)</span>
+                    ) : null}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPickerOpen(true)}
+                    className="rounded-md border border-slate-700 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-800"
+                  >
+                    Change
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => set("product", null)}
+                    aria-label="Remove link"
+                    className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-red-300"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-dashed border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                >
+                  <Link2 className="h-3.5 w-3.5" aria-hidden /> Choose a product
+                </button>
+              )}
+              <span className="mt-1 block text-[11px] text-slate-500">
+                Clicking the photo or “Voir le produit” opens this product’s page.
+              </span>
+            </div>
+          </fieldset>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Badge" hint="Small label at the top">
@@ -275,112 +487,20 @@ export function PromoPopupManagement() {
             <textarea
               {...text("description")}
               rows={3}
-              placeholder="Profitez de nos prix du Nouvel An sur les matelas Letta et Prime Sleep…"
+              placeholder="Profitez de notre prix du Nouvel An sur le matelas Letta…"
             />
           </Field>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-300">
-                Products on offer ({form.products.length}/{MAX_PRODUCTS})
-              </span>
-              <button
-                type="button"
-                onClick={() => setPickerOpen(true)}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden /> Choose products
-              </button>
-            </div>
-            {form.products.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-slate-700 px-3 py-4 text-center text-xs text-slate-500">
-                No products yet. Their photos and prices are shown in the popup.
-              </p>
-            ) : (
-              <ul className="space-y-1.5">
-                {form.products.map((p, i) => {
-                  const final = p.finalPrice ?? p.price;
-                  const hidden = p.status && p.status !== "active";
-                  return (
-                    <li
-                      key={p._id}
-                      className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-2"
-                    >
-                      <img
-                        src={getImageUrl(p.images?.[0])}
-                        alt=""
-                        className="h-10 w-10 shrink-0 rounded-md border border-slate-700 bg-white object-contain"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs text-slate-100">
-                          {p.name.fr || p.name.en}
-                        </span>
-                        <span className="block text-[11px] text-slate-500">
-                          {final < p.price ? (
-                            <>
-                              <span className="line-through">{formatCurrency(p.price)}</span>{" "}
-                              → <span className="text-amber-300">{formatCurrency(final)}</span>
-                            </>
-                          ) : (
-                            formatCurrency(p.price)
-                          )}
-                          {hidden ? (
-                            <span className="ml-2 text-amber-400">({p.status}, hidden)</span>
-                          ) : null}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => move(i, -1)}
-                        disabled={i === 0}
-                        aria-label="Move up"
-                        className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => move(i, 1)}
-                        disabled={i === form.products.length - 1}
-                        aria-label="Move down"
-                        className="rounded p-1 text-slate-400 hover:bg-slate-800 disabled:opacity-30"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          set(
-                            "products",
-                            form.products.filter((x) => x._id !== p._id),
-                          )
-                        }
-                        aria-label="Remove"
-                        className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-red-300"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            <p className="mt-1.5 text-[11px] text-slate-500">
-              The first product gets the big photo. To show a crossed-out price, give the product a
-              discount on its product page. New prices appear after saving.
-            </p>
-          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Button text">
               <input {...text("ctaLabel")} placeholder="Voir tous les matelas" />
             </Field>
-            <Field label="Button link" hint="A shop page, e.g. /category/matelas">
-              <input {...text("ctaHref")} placeholder="/category/matelas" />
+            <Field label="Button link" hint="A shop page, e.g. /category/lits">
+              <input {...text("ctaHref")} placeholder="/category/lits" />
             </Field>
           </div>
           <Field label="Phone number" hint="Leave empty to hide the call button">
-            <input {...text("phone")} placeholder="06 17 17 52 42" />
+            <input {...text("phone")} placeholder="07 53 30 51 09" />
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -414,7 +534,12 @@ export function PromoPopupManagement() {
           <div className="flex justify-end gap-2 border-t border-slate-800 pt-4">
             <button
               type="button"
-              onClick={() => data && setForm(toForm(data))}
+              onClick={() => {
+                if (!data) return;
+                setForm(toForm(data));
+                setImageFile(null);
+                setRemoveImage(false);
+              }}
               className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
             >
               Reset
@@ -444,7 +569,7 @@ export function PromoPopupManagement() {
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-500">
-              Choose at least one product to see the preview.
+              Upload a photo to see the preview.
             </p>
           )}
         </div>
@@ -452,15 +577,12 @@ export function PromoPopupManagement() {
 
       {pickerOpen ? (
         <ProductPickerDialog
-          selected={form.products.map(toPicker)}
-          max={MAX_PRODUCTS}
+          selected={form.product ? [toPicker(form.product)] : []}
+          max={1}
           onCancel={() => setPickerOpen(false)}
           onConfirm={(picked) => {
-            const known = new Map(form.products.map((p) => [p._id, p]));
-            set(
-              "products",
-              picked.map((p) => known.get(p._id) ?? fromPicker(p)),
-            );
+            const chosen = picked.at(-1);
+            set("product", chosen ? fromPicker(chosen) : null);
             setPickerOpen(false);
           }}
         />

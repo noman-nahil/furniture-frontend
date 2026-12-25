@@ -1,3 +1,4 @@
+import { CURRENCY_CODE, LOCALE } from "@/lib/config";
 import type { PromoPopupData } from "@/lib/promoPopupData";
 
 /**
@@ -53,6 +54,21 @@ export function countdownParts(endsAt: string, now = Date.now()) {
     minutes: Math.floor((totalSeconds % 3600) / 60),
     seconds: totalSeconds % 60,
   };
+}
+
+/** 690 → "690 €", 499.9 → "499,90 €" (no ",00" on whole prices). */
+export function formatOfferPrice(amount: number): string {
+  const whole = Number.isInteger(amount);
+  try {
+    return new Intl.NumberFormat(LOCALE, {
+      style: "currency",
+      currency: CURRENCY_CODE,
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${amount} €`;
+  }
 }
 
 /** Whole-percent saving, 0 when there is none. */
