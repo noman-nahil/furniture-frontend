@@ -1,6 +1,6 @@
 import { APP_NAME, LOGO_PATH } from "@/lib/config";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ConsentAndAnalytics } from "@/components/analytics/ConsentAndAnalytics";
@@ -21,17 +21,19 @@ import {
 // Fonts
 // ─────────────────────────────────────────────
 
-const geistSans = Geist({
+// Bundled with the app (app/fonts, SIL Open Font License) so the build
+// never depends on reaching Google Fonts. Variable fonts: every weight.
+const geistSans = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "100 900",
   display: "swap",
 });
 
