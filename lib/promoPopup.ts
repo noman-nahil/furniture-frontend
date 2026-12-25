@@ -3,7 +3,7 @@ import { serverFetch, isServerFetchError } from "@/lib/serverFetch";
 import { toPromoPopupData, type PromoPopupData } from "@/lib/promoPopupData";
 
 export { toPromoPopupData } from "@/lib/promoPopupData";
-export type { PromoPopupData, PromoPopupProduct } from "@/lib/promoPopupData";
+export type { PromoPopupData, PromoPopupOffer } from "@/lib/promoPopupData";
 
 /** Cache tag cleared by POST /api/revalidate/promo-popup after admin edits. */
 export const PROMO_POPUP_TAG = "promo-popup";

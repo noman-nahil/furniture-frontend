@@ -2,13 +2,17 @@
 // code, so the admin preview and the back office can use it too).
 import { getImageUrl } from "@/lib/image";
 
-export type PromoPopupProduct = {
-  id: string;
+/** The offer on the poster: its own photo, name and price (set in the admin). */
+export type PromoPopupOffer = {
   name: string;
-  href: string;
   imageUrl: string;
-  price: number;
-  finalPrice: number;
+  imageAlt: string;
+  /** Offer price in euros, or null to show no price. */
+  price: number | null;
+  /** Crossed-out "before" price, or null. */
+  oldPrice: number | null;
+  /** Product page the poster links to, or null. */
+  href: string | null;
 };
 
 export type PromoPopupData = {
@@ -18,7 +22,7 @@ export type PromoPopupData = {
   highlight: string;
   subtitle: string;
   description: string;
-  products: PromoPopupProduct[];
+  offer: PromoPopupOffer;
   cta: { label: string; href: string } | null;
   phone: string;
   /** ISO time the offer ends, or null. */
@@ -30,50 +34,25 @@ function str(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function num(value: unknown): number {
+function price(value: unknown): number | null {
+  if (value == null || value === "") return null;
   const n = Number(value);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
-}
-
-function localized(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  if (value && typeof value === "object") {
-    const v = value as { fr?: unknown; en?: unknown };
-    return str(v.fr) || str(v.en);
-  }
-  return "";
-}
-
-function toProduct(raw: unknown): PromoPopupProduct | null {
-  if (!raw || typeof raw !== "object") return null;
-  const p = raw as Record<string, unknown>;
-  const name = localized(p.name);
-  const slug = localized(p.slug);
-  if (!name || !slug) return null;
-  const images = Array.isArray(p.images) ? p.images : [];
-  const price = num(p.price);
-  const finalPrice = p.finalPrice == null ? price : num(p.finalPrice);
-  return {
-    id: String(p._id ?? slug),
-    name,
-    href: `/products/${encodeURIComponent(slug)}`,
-    imageUrl: getImageUrl(str(images[0]) || "/placeholder.png"),
-    price,
-    finalPrice: finalPrice > 0 ? finalPrice : price,
-  };
+  return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
 /** Turns the API response into what the popup renders, or null if unusable. */
 export function toPromoPopupData(raw: unknown): PromoPopupData | null {
   if (!raw || typeof raw !== "object") return null;
   const p = raw as Record<string, unknown>;
-  const title = str(p.title);
-  const products = (Array.isArray(p.products) ? p.products : [])
-    .map(toProduct)
-    .filter((x): x is PromoPopupProduct => x !== null)
-    .slice(0, 3);
-  if (!title || products.length === 0) return null;
+  const o = (p.offer && typeof p.offer === "object" ? p.offer : {}) as Record<string, unknown>;
 
+  const title = str(p.title);
+  const image = str(o.image);
+  if (!title || !image) return null;
+
+  const offerPrice = price(o.price);
+  const oldPrice = price(o.oldPrice);
+  const slug = str(o.productSlug);
   const endsAt = str(p.endsAt);
   const endsAtValid = endsAt && !Number.isNaN(new Date(endsAt).getTime()) ? endsAt : null;
   const ctaLabel = str(p.ctaLabel);
@@ -86,7 +65,15 @@ export function toPromoPopupData(raw: unknown): PromoPopupData | null {
     highlight: str(p.highlight),
     subtitle: str(p.subtitle),
     description: str(p.description),
-    products,
+    offer: {
+      name: str(o.name),
+      // Admin previews pass a local blob: URL for a photo not yet uploaded.
+      imageUrl: image.startsWith("blob:") ? image : getImageUrl(image),
+      imageAlt: str(o.imageAlt) || str(o.name) || title,
+      price: offerPrice,
+      oldPrice: offerPrice != null && oldPrice != null && oldPrice > offerPrice ? oldPrice : null,
+      href: slug ? `/products/${encodeURIComponent(slug)}` : null,
+    },
     cta: ctaLabel && ctaHref ? { label: ctaLabel, href: ctaHref } : null,
     phone: str(p.phone),
     endsAt: endsAtValid,

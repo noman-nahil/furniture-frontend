@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   countdownParts,
   discountPercent,
+  formatOfferPrice,
   rememberPromoSeen,
   shouldShowPromo,
   telHref,
@@ -73,6 +74,11 @@ describe("helpers", () => {
     expect(discountPercent(800, 600)).toBe(25);
     expect(discountPercent(800, 800)).toBe(0);
     expect(discountPercent(0, 0)).toBe(0);
+  });
+
+  it("formatOfferPrice drops cents on whole prices", () => {
+    expect(formatOfferPrice(690).replace(/\s/g, " ")).toBe("690 €");
+    expect(formatOfferPrice(499.9).replace(/\s/g, " ")).toBe("499,90 €");
   });
 
   it("telHref makes a French number international", () => {
