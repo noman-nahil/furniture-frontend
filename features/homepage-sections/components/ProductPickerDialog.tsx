@@ -14,6 +14,8 @@ type ProductPickerDialogProps = {
   selected: SectionProduct[];
   onCancel: () => void;
   onConfirm: (products: SectionProduct[]) => void;
+  /** Most products that can be picked. Defaults to the homepage section cap. */
+  max?: number;
 };
 
 function useDebouncedValue<T>(value: T, delay = 350): T {
@@ -52,6 +54,7 @@ export function ProductPickerDialog({
   selected,
   onCancel,
   onConfirm,
+  max = MAX_SECTION_PRODUCTS,
 }: ProductPickerDialogProps) {
   const [draft, setDraft] = useState<SectionProduct[]>(selected);
   const [page, setPage] = useState(1);
@@ -84,14 +87,14 @@ export function ProductPickerDialog({
   const results = data?.data ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PRODUCT_PICKER_PAGE_SIZE));
-  const atCapacity = draft.length >= MAX_SECTION_PRODUCTS;
+  const atCapacity = draft.length >= max;
 
   function toggle(product: Product) {
     setDraft((prev) => {
       if (prev.some((p) => p._id === product._id)) {
         return prev.filter((p) => p._id !== product._id);
       }
-      if (prev.length >= MAX_SECTION_PRODUCTS) return prev;
+      if (prev.length >= max) return prev;
       // New picks land at the end so an existing curated order survives.
       return [...prev, toSectionProduct(product)];
     });
@@ -114,7 +117,7 @@ export function ProductPickerDialog({
         <div className="border-b border-slate-800 px-4 py-3">
           <h3 className="text-sm font-semibold text-slate-50">Add products</h3>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            {draft.length} selected · up to {MAX_SECTION_PRODUCTS}
+            {draft.length} selected · up to {max}
           </p>
 
           <div className="relative mt-3">
