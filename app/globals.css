@@ -50,3 +50,15 @@ body {
     opacity: 1;
   }
 }
+/* Offer popup (components/promo/PromoPopup.tsx) */
+@keyframes promoFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes promoRise {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[promo"] { animation: none !important; }
+}
