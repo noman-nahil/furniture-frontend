@@ -129,7 +129,7 @@ export function FeaturedProducts({
       id={anchorId}
       className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 scroll-mt-16 sm:scroll-mt-20"
     >
-      <header className="mb-7 sm:mb-9 lg:mb-11">
+      <header data-reveal className="mb-7 sm:mb-9 lg:mb-11">
         {eyebrow && (
           <div className="mb-2.5 sm:mb-3 flex items-center gap-2">
             <div className="h-px w-6 sm:w-10 bg-gradient-to-r from-[#B8935A]/60 to-transparent" />
@@ -167,7 +167,15 @@ export function FeaturedProducts({
         )}
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
+      {/* 2 a row on phones, up to 4 on desktop (12 per page divides evenly);
+          3 when a section has only 3, so no slot sits empty.
+          data-reveal-stagger: cards fade in on scroll (app/globals.css). */}
+      <div
+        data-reveal-stagger
+        className={`grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 lg:gap-6 ${
+          paginatedProducts.length > 3 ? "lg:grid-cols-4" : ""
+        }`}
+      >
         {paginatedProducts.map((product) => (
           <ProductCard key={product._id} product={product} locale={locale} />
         ))}

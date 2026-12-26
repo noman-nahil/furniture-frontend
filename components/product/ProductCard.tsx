@@ -56,15 +56,15 @@ function ProductCard({
     <Link
       href={`/products/${slugValue}`}
       aria-label={`Voir ${displayName}`}
-      className="group relative flex flex-col bg-[#FAFAF8] rounded-lg sm:rounded-xl overflow-hidden border border-[#E8E2D9] active:scale-[0.98] sm:active:scale-100 hover:border-[#B8935A]/40 hover:shadow-[0_8px_30px_rgba(184,147,90,0.12)] transition-all duration-300"
+      className="group relative flex flex-col bg-white rounded-lg sm:rounded-xl overflow-hidden border border-[#E8E2D9] active:scale-[0.98] sm:active:scale-100 hover:border-[#B8935A]/40 hover:shadow-[0_14px_40px_rgba(26,26,26,0.10)] motion-safe:sm:hover:-translate-y-1 transition-all duration-500 ease-out"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden ">
         <Image
           src={image}
           alt={displayName}
           fill
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
-          className="object-contain p-2 sm:p-3 transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 300px"
+          className="object-contain p-2 sm:p-3 transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.05]"
           unoptimized={isRemoteImage(image)}
         />
 
