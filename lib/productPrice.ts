@@ -48,9 +48,9 @@ export function hasProductDiscount(p: PricedProduct): boolean {
 export function discountBadgeLabel(p: PricedProduct): string {
   if (!hasProductDiscount(p)) return "";
   if ((p.discount ?? 0) > 0 && !(p.discountPrice != null && p.discountPrice > 0)) {
-    return `${p.discount}% OFF`;
+    return `-${p.discount}\u00A0%`;
   }
-  return "Sale";
+  return "Promo";
 }
 
 /**
