@@ -303,7 +303,7 @@ export default async function ProductDetailPage({
                 )}
                 {!oos && low && (
                   <span className="text-[10px] font-semibold tracking-wide text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
-                    Only {stock} left
+                    Plus que {stock} en stock
                   </span>
                 )}
               </div>
@@ -323,7 +323,7 @@ export default async function ProductDetailPage({
                     {formatBDT(product.price)}
                   </span>
                   <span className="text-xs font-semibold text-[#2D6A4F] bg-[#EAF4EE] px-2 py-0.5 rounded-full">
-                    You save {formatBDT(product.price - final)}
+                    Vous économisez {formatBDT(product.price - final)}
                   </span>
                 </>
               ) : (
